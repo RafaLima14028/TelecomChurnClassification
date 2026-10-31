@@ -1,5 +1,5 @@
 [project]
-name = "TechChallenge"
+name = "TelecomChurnClassification"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -17,7 +17,7 @@ dev = [
 ]
 
 [project.scripts]
-dev = "techchallenge:main"
+dev = "telecomchurnclassification:main"
 
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]
