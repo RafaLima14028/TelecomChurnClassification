@@ -107,7 +107,7 @@ O sucesso será avaliado pela redução da taxa de churn em relação ao períod
 
 ### 5.2 Métricas de modelo
 
-Serão utilizadas as métricas **recall**, **precision**, **F1-score** e **AUC**. O recall indica a capacidade de identificar clientes que realmente realizarão churn, enquanto a precision mostra a proporção de clientes sinalizados que de fato cancelarão o serviço. O F1-score equilibra essas duas métricas, e a AUC avalia a capacidade do modelo de diferenciar clientes com e sem risco de churn. A acurácia, sozinha, pode ser enganosa em um dataset desbalanceado, pois o modelo pode acertar a maioria dos casos apenas por prever a classe majoritária.
+Serão utilizadas as métricas **recall**, **precision**, **F1-score** e **PR-AUC**. O recall indica a capacidade de identificar clientes que realmente realizarão churn, enquanto a precision mostra a proporção de clientes sinalizados que de fato cancelarão o serviço. O F1-score equilibra essas duas métricas, e a PR-AUC avalia a capacidade do modelo de diferenciar clientes com e sem risco de churn. A acurácia, sozinha, pode ser enganosa em um dataset desbalanceado, pois o modelo pode acertar a maioria dos casos apenas por prever a classe majoritária.
 
 ### 5.3 Custo dos erros
 
