@@ -1,0 +1,23 @@
+artifact_path: "file:e:/P\xD3S-GRADUA\xC7\xC3O/FASE 1/TechChallenge/notebooks/mlruns/3/models/m-cc8d83cc1e0d4ced824b93b87f6b25b4/artifacts"
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.13.2
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: pickle
+    sklearn_version: 1.9.1
+    skops_trusted_types: null
+mlflow_version: 3.18.0
+model_id: m-cc8d83cc1e0d4ced824b93b87f6b25b4
+model_size_bytes: 3895
+model_uuid: m-cc8d83cc1e0d4ced824b93b87f6b25b4
+prompts: null
+run_id: e3afe728f8724e0292f56a6902930df0
+utc_time_created: '2026-12-12 16:03:22.066649'

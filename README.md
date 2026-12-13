@@ -126,9 +126,9 @@
     - [x] Definição das métricas
     - [x] Treinamento do modelo de regressão logística (Scikit-Learn)
 - Etapa 2:
-    - [ ] Treinamento do modelo de árvore de decisão ou ensembles
+    - [x] Treinamento do modelo de árvore de decisão ou ensembles
     - [ ] Treinamento do modelo de MLPClassifier
-    - [ ] Aplicação de validação cruzada
+    - [x] Aplicação de validação cruzada
     - [ ] Comparação do desempenho dos modelos
     - [ ] Registro dos resultados
 - Etapa 3:
