@@ -111,9 +111,9 @@
 | Etapas  | Onde está                                                                                                                                                                                  |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Etapa 1 | ML Canvas: [docs/ml_canvas.md](./docs/ml_canvas.md)<br>Notebook de EDA: [notebooks/eda.ipynb](./notebooks/eda.ipynb)<br>Definição de Mátricas: [docs/ml_canvas.md](./docs/ml_canvas.md#5-métricas-e-avaliação)<br>Baseline de regressão logística: [notebooks/logistic_regression.ipynb](./notebooks/logistic_regression.ipynb) |
-| Etapa 2 | Modelo final treinado: ` `<br>Comparação entre modelos: ` `                                                                                                                                |
+| Etapa 2 | Árvore de Decisão: [notebooks/random_forest.ipynb](./notebooks/random_forest.ipynb)<br>MLPClassifier: [notebooks/mlp.ipynb](./notebooks/mlp.ipynb)<br>Experimentos: [MLFlow](mlflow.db)<br>Modelo final treinado: [model/model.pkl](./model/model.pkl)<br>Comparação entre modelos: [docs/model_comparison.md](./docs/model_comparison.md)                                                                                                                                |
 | Etapa 3 | Criação e refatoração da API em FastAPI: [src/telecomchurnclassification/](./src/telecomchurnclassification/)<br>Testes Pytest: [tests](./tests)                                           |
-| Etapa 4 | Finalização do README: [esse arquivo](./README.md)<br>Model Card: ` `<br>Gravação do Vídeo: ` `                                                                                            |
+| Etapa 4 | Finalização do README: [esse arquivo](./README.md)<br>Model Card: [docs/model_card.md](./docs/model_card.md)<br>Gravação do Vídeo: [docs/video.md](./docs/video.md)                                                                                            |
 
 ## O que foi realizado
 
@@ -127,10 +127,10 @@
     - [x] Treinamento do modelo de regressão logística (Scikit-Learn)
 - Etapa 2:
     - [x] Treinamento do modelo de árvore de decisão ou ensembles
-    - [ ] Treinamento do modelo de MLPClassifier
+    - [x] Treinamento do modelo de MLPClassifier
     - [x] Aplicação de validação cruzada
-    - [ ] Comparação do desempenho dos modelos
-    - [ ] Registro dos resultados
+    - [x] Registro dos resultados (MLFlow)
+    - [x] Comparação do desempenho dos modelos
 - Etapa 3:
     - [ ] Refatoração para a pasta `/src`
     - [ ] Criação de testes unitários
@@ -141,7 +141,6 @@
 - [ ] Gravação do vídeo (método STAR)
 - Opcionais:
     - [ ] Criação do Dockerfile e .dockerignore
-    - [ ] Deploy em ambiente de produção
 
 ## Dataset
 
