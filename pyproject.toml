@@ -70,6 +70,7 @@ exclude = [
     "node_modules",
     "site-packages",
     "venv",
+    "notebooks",
 ]
 line-length = 100
 indent-width = 4
