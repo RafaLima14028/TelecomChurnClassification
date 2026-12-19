@@ -19,11 +19,10 @@ dev = [
     "matplotlib>=3.11.2",
     "pandas>=3.1.0",
     "pytest>=9.2.0",
+    "ruff>=0.17.8",
     "seaborn>=0.13.2",
+    "taskipy>=1.14.1",
 ]
-
-[project.scripts]
-app = "telecomchurnclassification.main:run"
 
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]
@@ -39,3 +38,42 @@ python = "./.venv"
 
 [tool.ty.src]
 exclude = ["**/__pycache__"]
+
+[tool.taskipy.tasks]
+dev = { cmd = "uvicorn telecomchurnclassification.main:app --host 0.0.0.0 --port 8000 --reload", help = "Inicia o servidor em modo de desenvolvimento" }
+
+[tool.ruff]
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".ipynb_checkpoints",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pyenv",
+    ".pytest_cache",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    ".vscode",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "site-packages",
+    "venv",
+]
+line-length = 100
+indent-width = 4
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

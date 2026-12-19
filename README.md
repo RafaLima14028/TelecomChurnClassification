@@ -132,9 +132,9 @@
     - [x] Registro dos resultados (MLFlow)
     - [x] Comparação do desempenho dos modelos
 - Etapa 3:
-    - [ ] Refatoração para a pasta `/src`
+    - [x] Refatoração para a pasta `/src`
+    - [x] Construção da API
     - [ ] Criação de testes unitários
-    - [ ] Construção da API
 - Etapa 4:
     - [ ] Criação do Model Card
     - [ ] Finalização do `README.md`
