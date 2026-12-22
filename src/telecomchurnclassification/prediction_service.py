@@ -5,7 +5,7 @@ from fastapi import HTTPException, status
 from sklearn.pipeline import Pipeline
 
 from .schemas import PredictionClasses, PredictionResponse
-from .variables import IS_CHURN, MAX_NUM_DECIMAL_PLACES, MODEL_PATH
+from .variables import CHURN, MAX_NUM_DECIMAL_PLACES, MODEL_PATH
 
 
 class Prediction:
@@ -59,7 +59,7 @@ class Prediction:
             prediction_value = int(pred[0])
             prediction_class = (
                 PredictionClasses.CHURN
-                if prediction_value == IS_CHURN
+                if prediction_value == CHURN
                 else PredictionClasses.NOT_CHURN
             )
             prediction_probability = round(float(proba[0]), MAX_NUM_DECIMAL_PLACES)
