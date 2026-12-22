@@ -10,41 +10,43 @@ from .variables import CHURN, MAX_NUM_DECIMAL_PLACES, MODEL_PATH
 
 class Prediction:
     def __init__(self):
-        self.__model: Pipeline | None = None
+        self._model: Pipeline | None = None
 
     def load_model(self) -> None:
-        if self.__model is None:
+        if self._model is None:
             try:
                 with open(MODEL_PATH, "rb") as file:
                     model = pickle.load(file)
 
                 if model is None or not isinstance(model, Pipeline):
+                    self._model = None
+
                     raise HTTPException(
                         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                         detail="Modelo do tipo errado",
                     )
 
-                self.__model = model
+                self._model = model
             except pickle.UnpicklingError as error:
+                self._model = None
+
                 raise HTTPException(
                     status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                     detail="Não foi possível abrir o arquivo pickle com o modelo",
                 ) from error
 
     def unload_model(self) -> None:
-        if self.__model is not None:
-            self.__model = None
+        if self._model is not None:
+            self._model = None
 
     def predict(self, data_to_predict: pd.DataFrame) -> PredictionResponse:
-        if self.__model is None:
+        if self._model is None:
             self.load_model()
 
-        self.__check_model_is_load()
+        pred = self._model.predict(data_to_predict)  # ty: ignore[missing-union-attribute]
+        proba = self._model.predict_proba(data_to_predict)[:, 1]  # ty: ignore[missing-union-attribute]
 
-        pred = self.__model.predict(data_to_predict)  # ty: ignore[missing-union-attribute]
-        proba = self.__model.predict_proba(data_to_predict)[:, 1]  # ty: ignore[missing-union-attribute]
-
-        prediction_value, prediction_class, prediction_probability = self.__cast_predict_response(
+        prediction_value, prediction_class, prediction_probability = self._cast_predict_response(
             pred, proba
         )
 
@@ -54,7 +56,7 @@ class Prediction:
             prediction_probability=prediction_probability,
         )
 
-    def __cast_predict_response(self, pred, proba):
+    def _cast_predict_response(self, pred, proba):
         try:
             prediction_value = int(pred[0])
             prediction_class = (
@@ -71,12 +73,8 @@ class Prediction:
 
         return prediction_value, prediction_class, prediction_probability
 
-    def __check_model_is_load(self):
-        if self.__model is None:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Modelo não carregado",
-            )
+    def check_model_is_loaded(self) -> bool:
+        return self._model is not None
 
 
 _prediction = None

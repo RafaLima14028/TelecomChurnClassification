@@ -1,7 +1,7 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, status
+from fastapi import FastAPI, Request, status
 
 from .prediction_service import get_prediction
 from .routes import router as ml_router
@@ -9,6 +9,8 @@ from .routes import router as ml_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+    print("Aplicação inicializando...")
+
     app.state.prediction = get_prediction()
 
     print("Carregando o modelo...")
@@ -20,6 +22,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     print("Descarregando modelo...")
     app.state.prediction.unload_model()
     print("Modelo descarregado")
+
+    print("Aplicação finalizando...")
 
 
 app = FastAPI(
@@ -39,6 +43,8 @@ app = FastAPI(
 app.include_router(ml_router)
 
 
-@app.get("/health", status_code=status.HTTP_200_OK)
-def health():
-    return {"status": "ok"}
+@app.get("/healthy", status_code=status.HTTP_200_OK)
+def healthy(request: Request):
+    is_model_loaded = request.app.state.prediction.check_model_is_loaded()
+
+    return {"status": "healthy" if is_model_loaded else "unhealthy"}

@@ -42,6 +42,7 @@ exclude = ["**/__pycache__"]
 
 [tool.taskipy.tasks]
 dev = { cmd = "uvicorn telecomchurnclassification.main:app --host 0.0.0.0 --port 8000 --reload", help = "Inicia o servidor em modo de desenvolvimento" }
+ruff = { cmd = "ruff check --fix .", help = "Lint para corrigir problemas de estilo do código" }
 
 [tool.ruff]
 exclude = [
@@ -73,7 +74,7 @@ exclude = [
     "venv",
     "notebooks",
 ]
-line-length = 100
+line-length = 88
 indent-width = 4
 
 [tool.ruff.format]
