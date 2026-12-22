@@ -134,7 +134,7 @@
 - Etapa 3:
     - [x] Refatoração para a pasta `/src`
     - [x] Construção da API
-    - [ ] Criação de testes unitários
+    - [x] Criação de testes unitários
 - Etapa 4:
     - [ ] Criação do Model Card
     - [ ] Finalização do `README.md`
@@ -160,29 +160,47 @@ Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://
 ```text
 .
 ├── data/
-│   ├── Telco_customer_churn.csv       # Dataset em formato CSV
-│   └── Telco_customer_churn.xlsx      # Dataset em formato Excel
-├── docs/                              # Documentação do projeto
-├── models/                            # Modelos treinados e artefatos
+│   ├── Telco_customer_churn.csv             # Dataset original em formato CSV
+│   ├── Telco_customer_churn.xlsx            # Dataset original em formato Excel
+│   └── Telco_customer_churn_eda.csv         # Dataset processado após a EDA
+├── docs/
+│   ├── ml_canvas.md                         # ML Canvas e definição de métricas
+│   └── model_comparison.md                  # Comparação entre os modelos
+├── models/
+│   └── model.pkl                            # Modelo final treinado (Pipeline)
 ├── notebooks/
-│   └── teste.ipynb                    # Notebooks para análises e experimentos
+│   ├── mlruns/                              # Artefatos registrados pelo MLflow
+│   ├── download_champion_model.ipynb        # Download do modelo campeão do MLflow
+│   ├── eda.ipynb                            # Análise exploratória dos dados (EDA)
+│   ├── logistic_regression.ipynb            # Baseline com Regressão Logística
+│   ├── mlp.ipynb                            # Experimento com MLPClassifier
+│   └── random_forest.ipynb                  # Experimento com Random Forest
 ├── src/
 │   └── telecomchurnclassification/
-│       └── __init__.py                # Código-fonte do pacote
-├── tests/                             # Testes automatizados
-├── .gitignore                         # Arquivos ignorados pelo Git
-├── .python-version                    # Versão padrão do Python
-├── pyproject.toml                     # Configurações e dependências do projeto
-├── README.md                          # Documentação principal
-└── uv.lock                            # Versões fixadas das dependências
+│       ├── __init__.py                      # Inicialização do pacote
+│       ├── main.py                          # App FastAPI, lifespan e /health
+│       ├── prediction_service.py            # Carregamento do modelo e predição
+│       ├── routes.py                        # Rotas da API (endpoint /predict)
+│       ├── schemas.py                       # Schemas Pydantic de entrada e saída
+│       └── variables.py                     # Constantes e caminho do modelo
+├── tests/
+│   ├── conftest.py                          # Fixtures do Pytest (TestClient)
+│   └── test_prediction.py                   # Testes do endpoint /predict
+├── .gitignore                               # Arquivos ignorados pelo Git
+├── .python-version                          # Versão padrão do Python
+├── mlflow.db                                # Banco SQLite de experimentos do MLflow
+├── pyproject.toml                           # Configurações e dependências do projeto
+├── README.md                                # Documentação principal
+└── uv.lock                                  # Versões fixadas das dependências
 ```
 
-- `data/`: armazena os dados utilizados no projeto.
-- `docs/`: reúne a documentação complementar.
-- `models/`: local destinado aos modelos treinados e seus artefatos.
-- `notebooks/`: contém notebooks usados na exploração e nos experimentos.
-- `src/`: concentra o código-fonte da aplicação, organizado como pacote Python.
-- `tests/`: local destinado aos testes automatizados.
+- `data/`: armazena os datasets originais e o arquivo tratado após a análise exploratória.
+- `docs/`: reúne a documentação complementar (`ml_canvas.md` e `model_comparison.md`).
+- `models/`: armazena o pipeline/modelo final serializado (`model.pkl`).
+- `notebooks/`: contém os notebooks de EDA, treinamento/avaliação, download do modelo campeão e os artefatos locais do MLflow (`mlruns/`).
+- `src/`: concentra o código-fonte da API FastAPI, organizado como pacote Python.
+- `tests/`: contém as fixtures e testes automatizados com Pytest.
+- `mlflow.db`: banco de dados SQLite com o registro dos experimentos e métricas do MLflow.
 
 ## Endpoints
 
