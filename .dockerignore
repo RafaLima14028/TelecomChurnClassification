@@ -43,3 +43,4 @@ docs/
 notebooks/
 mlruns/
 mlflow.db
+tests/
