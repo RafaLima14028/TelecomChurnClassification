@@ -113,7 +113,7 @@
 | Etapa 1 | ML Canvas: [docs/ml_canvas.md](./docs/ml_canvas.md)<br>Notebook de EDA: [notebooks/eda.ipynb](./notebooks/eda.ipynb)<br>Definição de Mátricas: [docs/ml_canvas.md](./docs/ml_canvas.md#5-métricas-e-avaliação)<br>Baseline de regressão logística: [notebooks/logistic_regression.ipynb](./notebooks/logistic_regression.ipynb) |
 | Etapa 2 | Árvore de Decisão: [notebooks/random_forest.ipynb](./notebooks/random_forest.ipynb)<br>MLPClassifier: [notebooks/mlp.ipynb](./notebooks/mlp.ipynb)<br>Experimentos: [MLFlow](mlflow.db)<br>Modelo final treinado: [model/model.pkl](./model/model.pkl)<br>Comparação entre modelos: [docs/model_comparison.md](./docs/model_comparison.md)                                                                                                                                |
 | Etapa 3 | Criação e refatoração da API em FastAPI: [src/telecomchurnclassification/](./src/telecomchurnclassification/)<br>Testes Pytest: [tests](./tests)                                           |
-| Etapa 4 | Finalização do README: [esse arquivo](./README.md)<br>Model Card: [docs/model_card.md](./docs/model_card.md)<br>Gravação do Vídeo: [docs/video.md](./docs/video.md)                                                                                            |
+| Etapa 4 | Finalização do README: [este arquivo](./README.md)<br>Model Card: [docs/model_card.md](./docs/model_card.md)<br>Gravação do Vídeo: [docs/video.md](./docs/video.md)                                                                                            |
 
 ## O que foi realizado
 
@@ -136,7 +136,7 @@
     - [x] Construção da API
     - [x] Criação de testes unitários
 - Etapa 4:
-    - [ ] Criação do Model Card
+    - [x] Criação do Model Card
     - [ ] Finalização do `README.md`
 - [ ] Gravação do vídeo (método STAR)
 - Opcionais:
@@ -165,6 +165,7 @@ Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://
 │   └── Telco_customer_churn_eda.csv         # Dataset processado após a EDA
 ├── docs/
 │   ├── ml_canvas.md                         # ML Canvas e definição de métricas
+│   ├── model_card.md                        # Model Card do modelo campeão
 │   └── model_comparison.md                  # Comparação entre os modelos
 ├── models/
 │   └── model.pkl                            # Modelo final treinado (Pipeline)
@@ -178,7 +179,7 @@ Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://
 ├── src/
 │   └── telecomchurnclassification/
 │       ├── __init__.py                      # Inicialização do pacote
-│       ├── main.py                          # App FastAPI, lifespan e /health
+│       ├── main.py                          # App FastAPI, lifespan e /healthy
 │       ├── prediction_service.py            # Carregamento do modelo e predição
 │       ├── routes.py                        # Rotas da API (endpoint /predict)
 │       ├── schemas.py                       # Schemas Pydantic de entrada e saída
@@ -195,7 +196,7 @@ Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://
 ```
 
 - `data/`: armazena os datasets originais e o arquivo tratado após a análise exploratória.
-- `docs/`: reúne a documentação complementar (`ml_canvas.md` e `model_comparison.md`).
+- `docs/`: reúne a documentação complementar (`ml_canvas.md`, `model_card.md` e `model_comparison.md`).
 - `models/`: armazena o pipeline/modelo final serializado (`model.pkl`).
 - `notebooks/`: contém os notebooks de EDA, treinamento/avaliação, download do modelo campeão e os artefatos locais do MLflow (`mlruns/`).
 - `src/`: concentra o código-fonte da API FastAPI, organizado como pacote Python.
