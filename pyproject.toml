@@ -73,6 +73,9 @@ exclude = [
     "site-packages",
     "venv",
     "notebooks",
+    "models",
+    "docs",
+    "data",
 ]
 line-length = 88
 indent-width = 4
