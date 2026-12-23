@@ -176,7 +176,7 @@
     - [x] Finalização do `README.md`
 - [ ] Gravação do vídeo (método STAR)
 - Opcionais:
-    - [ ] Criação do Dockerfile e .dockerignore
+    - [x] Criação do Dockerfile e .dockerignore
 
 ## Dataset
 
