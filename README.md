@@ -2,14 +2,15 @@
 
 ## Sumário
 
-1. [Como Rodar](#como-rodar)
+1. [Como rodar](#como-rodar)
 2. [Entregáveis](#entregáveis)
-3. [Dataset](#dataset)
-4. [Tecnologias usadas](#tecnologias-usadas)
-5. [Estrutura do projeto](#estrutura-do-projeto)
-6. [Endpoints](#endpoints)
-7. [Documentação](#documentação)
-8. [Resultados](#resultados)
+3. [O que foi realizado](#o-que-foi-realizado)
+4. [Dataset](#dataset)
+5. [Tecnologias usadas](#tecnologias-usadas)
+6. [Estrutura do projeto](#estrutura-do-projeto)
+7. [Endpoints](#endpoints)
+8. [Documentação](#documentação)
+9. [Resultados](#resultados)
 
 ## Como rodar
 
@@ -63,7 +64,16 @@
 
     O Python deve estar na versão 3.13 ou superior.
 
-5. Ative o ambiente virtual
+5. Clone o repositório para sua máquina local
+
+    No terminal, navegue até a pasta em que deseja salvar o projeto e execute:
+
+    ```bash
+    git clone https://github.com/RafaLima14028/TelecomChurnClassification
+    cd TelecomChurnClassification
+    ```
+
+6. Crie e ative o ambiente virtual
 
     Na raiz do projeto, crie o ambiente virtual com o `uv`:
 
@@ -85,15 +95,6 @@
 
     Quando o ambiente estiver ativo, o nome `.venv` aparecerá no início da linha do terminal.
 
-6. Clone o repositório para sua máquina local
-
-    No terminal, navegue até a pasta em que deseja salvar o projeto e execute o comando abaixo, substituindo `<URL_DO_REPOSITORIO>` pela URL do repositório no GitHub:
-
-    ```bash
-    git clone https://github.com/RafaLima14028/TelecomChurnClassification
-    cd TelecomChurnClassification
-    ```
-
 7. Instale as dependências do projeto
 
     Na pasta do projeto, instale as dependências de produção e de desenvolvimento usando o `uv`:
@@ -106,20 +107,55 @@
 
 8. Executando o projeto
 
+    **Iniciar a API (modo desenvolvimento):**
+
+    ```bash
+    uv run task dev
+    ```
+
+    Ou diretamente com o Uvicorn:
+
+    ```bash
+    uv run uvicorn telecomchurnclassification.main:app --host 0.0.0.0 --port 8000 --reload
+    ```
+
+    Com o servidor em execução:
+    - API: `http://localhost:8000`
+    - Swagger UI: `http://localhost:8000/docs`
+    - ReDoc: `http://localhost:8000/redoc`
+
+    **Executar os testes automatizados:**
+
+    ```bash
+    uv run pytest
+    ```
+
+    **Executar verificação e correção de estilo (Ruff):**
+
+    ```bash
+    uv run task ruff
+    ```
+
+    **Visualizar experimentos no MLflow:**
+
+    ```bash
+    uv run mlflow ui --backend-store-uri sqlite:///mlflow.db
+    ```
+
 ## Entregáveis
 
 | Etapas  | Onde está                                                                                                                                                                                  |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Etapa 1 | ML Canvas: [docs/ml_canvas.md](./docs/ml_canvas.md)<br>Notebook de EDA: [notebooks/eda.ipynb](./notebooks/eda.ipynb)<br>Definição de Mátricas: [docs/ml_canvas.md](./docs/ml_canvas.md#5-métricas-e-avaliação)<br>Baseline de regressão logística: [notebooks/logistic_regression.ipynb](./notebooks/logistic_regression.ipynb) |
-| Etapa 2 | Árvore de Decisão: [notebooks/random_forest.ipynb](./notebooks/random_forest.ipynb)<br>MLPClassifier: [notebooks/mlp.ipynb](./notebooks/mlp.ipynb)<br>Experimentos: [MLFlow](mlflow.db)<br>Modelo final treinado: [model/model.pkl](./model/model.pkl)<br>Comparação entre modelos: [docs/model_comparison.md](./docs/model_comparison.md)                                                                                                                                |
-| Etapa 3 | Criação e refatoração da API em FastAPI: [src/telecomchurnclassification/](./src/telecomchurnclassification/)<br>Testes Pytest: [tests](./tests)                                           |
-| Etapa 4 | Finalização do README: [este arquivo](./README.md)<br>Model Card: [docs/model_card.md](./docs/model_card.md)<br>Gravação do Vídeo: [docs/video.md](./docs/video.md)                                                                                            |
+| Etapa 1 | ML Canvas: [docs/ml_canvas.md](./docs/ml_canvas.md)<br>Notebook de EDA: [notebooks/eda.ipynb](./notebooks/eda.ipynb)<br>Definição de Métricas: [docs/ml_canvas.md](./docs/ml_canvas.md#5-métricas-e-avaliação)<br>Baseline de regressão logística: [notebooks/logistic_regression.ipynb](./notebooks/logistic_regression.ipynb) |
+| Etapa 2 | Random Forest (ensemble): [notebooks/random_forest.ipynb](./notebooks/random_forest.ipynb)<br>MLPClassifier: [notebooks/mlp.ipynb](./notebooks/mlp.ipynb)<br>Experimentos: [mlflow.db](./mlflow.db)<br>Modelo final treinado: [models/model.pkl](./models/model.pkl)<br>Comparação entre modelos: [docs/model_comparison.md](./docs/model_comparison.md) |
+| Etapa 3 | Criação e refatoração da API em FastAPI: [src/telecomchurnclassification/](./src/telecomchurnclassification/)<br>Testes Pytest: [tests/](./tests/) |
+| Etapa 4 | Finalização do README: [este arquivo](./README.md)<br>Model Card: [docs/model_card.md](./docs/model_card.md)<br>Gravação do vídeo: *pendente* |
 
 ## O que foi realizado
 
 - [x] Repositório no GitHub
 - [x] Construção da estrutura de pastas
-- [x] Uso do pyproject.toml e .gitignore
+- [x] Uso do `pyproject.toml` e `.gitignore`
 - Etapa 1:
     - [x] Preencher ML Canvas
     - [x] EDA
@@ -129,7 +165,7 @@
     - [x] Treinamento do modelo de árvore de decisão ou ensembles
     - [x] Treinamento do modelo de MLPClassifier
     - [x] Aplicação de validação cruzada
-    - [x] Registro dos resultados (MLFlow)
+    - [x] Registro dos resultados (MLflow)
     - [x] Comparação do desempenho dos modelos
 - Etapa 3:
     - [x] Refatoração para a pasta `/src`
@@ -137,23 +173,34 @@
     - [x] Criação de testes unitários
 - Etapa 4:
     - [x] Criação do Model Card
-    - [ ] Finalização do `README.md`
+    - [x] Finalização do `README.md`
 - [ ] Gravação do vídeo (método STAR)
 - Opcionais:
     - [ ] Criação do Dockerfile e .dockerignore
 
 ## Dataset
 
-Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://www.kaggle.com/datasets/yeanzc/telco-customer-churn-ibm-dataset) nas etapas de pré-processamento, treinamento e valiação dos modelos testados. Os datasets foram colocados na pasta [data](./data/) e existem o mesmo dataset nos formatos [Excel](./data/Telco_customer_churn.xlsx) e [CSV](./data/Telco_customer_churn.csv)
+Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://www.kaggle.com/datasets/yeanzc/telco-customer-churn-ibm-dataset) nas etapas de pré-processamento, treinamento e avaliação dos modelos testados.
+
+- Arquivos originais em [data/](./data/): [Telco_customer_churn.xlsx](./data/Telco_customer_churn.xlsx) e [Telco_customer_churn.csv](./data/Telco_customer_churn.csv) (`7.043` linhas × `33` colunas).
+- Arquivo tratado após a EDA: [Telco_customer_churn_eda.csv](./data/Telco_customer_churn_eda.csv) (`7.043` linhas × `24` colunas: `23` features + variável alvo `Target`).
+- Distribuição das classes: desbalanceada — `5.174` registros de retenção (`73,46%`, classe `0`) e `1.869` registros de churn (`26,54%`, classe `1`).
+- Divisão estratificada dos dados: `80%` treino (`5.634` amostras) e `20%` teste hold-out (`1.409` amostras, sendo `1.035` retenções e `374` churns).
 
 ## Tecnologias usadas
 
-- [Python 3.12.2](https://www.python.org/)
+- [Python 3.13+](https://www.python.org/)
 - [uv 0.13.1](https://github.com/astral-sh/uv)
 - [Jupyter Notebook](https://jupyter.org/)
 - [Scikit-Learn](https://scikit-learn.org/stable/)
+- [Pandas](https://pandas.pydata.org/)
+- [MLflow](https://mlflow.org/)
 - [FastAPI](https://fastapi.tiangolo.com/)
+- [Pydantic](https://docs.pydantic.dev/)
+- [Uvicorn](https://www.uvicorn.org/)
 - [Pytest](https://pytest.org/en/stable/)
+- [Ruff](https://docs.astral.sh/ruff/)
+- [Taskipy](https://github.com/taskipy/taskipy)
 
 ## Estrutura do projeto
 
@@ -205,9 +252,78 @@ Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://
 
 ## Endpoints
 
-- `GET /health`: verifica se a aplicação está em execução;
-- `POST /predict`: recebe os dados do cliente e retorna a propensão a churn.
+A API também disponibiliza documentação interativa em `GET /docs` (Swagger UI) e `GET /redoc` (ReDoc).
+
+### `GET /healthy`
+
+Verifica se a aplicação está em execução e se o modelo foi carregado em memória.
+
+**Exemplo de resposta (`200 OK`):**
+
+```json
+{
+  "status": "healthy"
+}
+```
+
+### `POST /predict`
+
+Recebe os dados do cliente e retorna a classe prevista e a probabilidade de churn. Os campos de entrada devem ser enviados em `snake_case`.
+
+**Exemplo de requisição:**
+
+```json
+{
+  "senior_citizen": 0,
+  "partner": 1,
+  "dependents": 0,
+  "tenure_months": 6,
+  "phone_service": 1,
+  "multiple_lines": 0,
+  "internet_service": "Fiber optic",
+  "online_security": 0,
+  "online_backup": 0,
+  "device_protection": 0,
+  "tech_support": 0,
+  "streaming_tv": 1,
+  "streaming_movies": 1,
+  "contract": "Month-to-month",
+  "paperless_billing": 1,
+  "payment_method": "Electronic check",
+  "monthly_charges": 89.85,
+  "total_charges": 539.1,
+  "is_male": 1,
+  "num_additional_services": 2,
+  "historical_avg_monthly_charge": 89.85,
+  "monthly_charge_per_service": 29.95,
+  "has_family": 1
+}
+```
+
+**Formato da resposta (`200 OK`):**
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `prediction_value` | `int` | `1` para churn e `0` para não churn |
+| `prediction_class` | `str` | `"Churn"` ou `"Not Churn"` |
+| `prediction_probability` | `float` | Probabilidade estimada de churn (arredondada em 4 casas decimais) |
 
 ## Documentação
 
+- [ML Canvas](./docs/ml_canvas.md): contexto de negócio, definição da tarefa de ML, métricas, riscos e premissas.
+- [Comparativo de Modelos](./docs/model_comparison.md): metodologia de avaliação, hiperparâmetros, comparação entre modelos e justificativa da escolha do campeão.
+- [Model Card](./docs/model_card.md): detalhes técnicos do modelo campeão, métricas por subgrupo, benchmark de inferência, limitações e considerações éticas.
+- [Experimentos MLflow](./mlflow.db): banco SQLite com parâmetros, métricas e artefatos das execuções.
+
 ## Resultados
+
+Avaliação no conjunto de teste hold-out (`1.409` amostras, sendo `374` casos reais de churn e `1.035` de retenção), com limiar padrão `0.50`:
+
+| Modelo | Accuracy | Recall (Churn) | Precision (Churn) | F1-Score | PR-AUC | Falsos Negativos | Falsos Positivos |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Random Forest** *(campeão)* | `0.7573` | `0.7914` | `0.5286` | **`0.6338`** | **`0.6559`** | `78` | `264` |
+| **Regressão Logística** *(baseline)* | `0.7480` | **`0.7968`** | `0.5165` | `0.6267` | `0.6537` | **`76`** | `279` |
+| **MLPClassifier** | **`0.7991`** | `0.5615` | **`0.6383`** | `0.5974` | `0.6428` | `164` | **`119`** |
+
+- **Modelo campeão:** **Random Forest** (`models/model.pkl`), selecionado pelo melhor equilíbrio geral no conjunto de teste (**F1-Score `0.6338`**, **PR-AUC `0.6559`** e **ROC-AUC `0.8514`**), mantendo alto **Recall (`79,14%`)** com menos falsos positivos que o baseline de Regressão Logística (`264` vs. `279`).
+- **Observação:** a meta inicial de F1-Score de `0.95` definida no [ML Canvas](./docs/ml_canvas.md#55-critério-de-sucesso) não foi atingida com os dados disponíveis. Análises detalhadas de trade-offs, subgrupos, limiar de decisão e limitações estão em [docs/model_comparison.md](./docs/model_comparison.md) e [docs/model_card.md](./docs/model_card.md).
