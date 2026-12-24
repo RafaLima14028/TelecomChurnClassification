@@ -2,7 +2,8 @@ import enum
 from typing import Literal
 
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import HTTPException, status
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 BinaryFlag = Literal[0, 1]
 
@@ -34,10 +35,35 @@ class FeaturesInputRequest(BaseModel):
     monthly_charges: float = Field(ge=0.0, alias="Monthly Charges")
     total_charges: float = Field(ge=0.0, alias="Total Charges")
     is_male: BinaryFlag = Field(alias="Is Male")
-    num_additional_services: int = Field(ge=0, alias="Num Additional Services")
-    historical_avg_monthly_charge: float = Field(ge=0.0, alias="Historical AVG Monthly Charge")
-    monthly_charge_per_service: float = Field(ge=0.0, alias="Monthly Charge per Service")
-    has_family: BinaryFlag = Field(alias="Has Family")
+
+    @computed_field(alias="Num Additional Services")
+    @property
+    def num_additional_services(self) -> int:
+        return int(
+            self.online_security
+            + self.device_protection
+            + self.tech_support
+            + self.streaming_tv
+            + self.streaming_movies
+        )
+
+    @computed_field(alias="Historical AVG Monthly Charge")
+    @property
+    def historical_avg_monthly_charge(self) -> float | None:
+        if self.tenure_months <= 0:
+            return 0.0
+
+        return self.total_charges / self.tenure_months
+
+    @computed_field(alias="Monthly Charge per Service")
+    @property
+    def monthly_charge_per_service(self) -> float:
+        return self.total_charges / max(self.num_additional_services, 1)
+
+    @computed_field(alias="Has Family")
+    @property
+    def has_family(self) -> BinaryFlag:
+        return min(self.partner + self.dependents, 1)  # ty: ignore[invalid-explicit-return]
 
     def to_dataframe(self) -> pd.DataFrame:
         data = self.model_dump(by_alias=True)
