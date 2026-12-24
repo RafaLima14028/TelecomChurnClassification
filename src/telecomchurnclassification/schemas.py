@@ -2,8 +2,16 @@ import enum
 from typing import Literal
 
 import pandas as pd
-from fastapi import HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field, computed_field
+
+InternetTypes = Literal["DSL", "Fiber optic", "No"]
+ContractTypes = Literal["Month-to-month", "One year", "Two year"]
+PaymentMethodsTypes = Literal[
+    "Bank transfer (automatic)",
+    "Credit card (automatic)",
+    "Electronic check",
+    "Mailed check",
+]
 
 BinaryFlag = Literal[0, 1]
 
@@ -22,16 +30,16 @@ class FeaturesInputRequest(BaseModel):
     tenure_months: int = Field(ge=0, alias="Tenure Months")
     phone_service: BinaryFlag = Field(alias="Phone Service")
     multiple_lines: BinaryFlag = Field(alias="Multiple Lines")
-    internet_service: str = Field(alias="Internet Service")
+    internet_service: InternetTypes = Field(alias="Internet Service")
     online_security: BinaryFlag = Field(alias="Online Security")
     online_backup: BinaryFlag = Field(alias="Online Backup")
     device_protection: BinaryFlag = Field(alias="Device Protection")
     tech_support: BinaryFlag = Field(alias="Tech Support")
     streaming_tv: BinaryFlag = Field(alias="Streaming TV")
     streaming_movies: BinaryFlag = Field(alias="Streaming Movies")
-    contract: str = Field(alias="Contract")
+    contract: ContractTypes = Field(alias="Contract")
     paperless_billing: BinaryFlag = Field(alias="Paperless Billing")
-    payment_method: str = Field(alias="Payment Method")
+    payment_method: PaymentMethodsTypes = Field(alias="Payment Method")
     monthly_charges: float = Field(ge=0.0, alias="Monthly Charges")
     total_charges: float = Field(ge=0.0, alias="Total Charges")
     is_male: BinaryFlag = Field(alias="Is Male")
