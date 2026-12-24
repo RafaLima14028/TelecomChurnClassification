@@ -1,5 +1,6 @@
 import pickle
 
+import numpy as np
 import pandas as pd
 from fastapi import HTTPException, status
 from sklearn.pipeline import Pipeline
@@ -43,11 +44,8 @@ class Prediction:
         if self._model is None:
             self.load_model()
 
-        pred = self._model.predict(data_to_predict)  # ty: ignore[missing-union-attribute]
-        proba = self._model.predict_proba(data_to_predict)[:, 1]  # ty: ignore[missing-union-attribute]
-
-        prediction_value, prediction_class, prediction_probability = self._cast_predict_response(
-            pred, proba
+        prediction_value, prediction_class, prediction_probability = (
+            self._predict_with_cast(data_to_predict)
         )
 
         return PredictionResponse(
@@ -56,15 +54,23 @@ class Prediction:
             prediction_probability=prediction_probability,
         )
 
-    def _cast_predict_response(self, pred, proba):
+    def _predict_with_cast(
+        self, data_to_predict: pd.DataFrame
+    ) -> tuple[float, str, float]:
+        pred = self._model.predict_proba(data_to_predict)[0]  # ty: ignore[missing-union-attribute]
+
         try:
-            prediction_value = int(pred[0])
-            prediction_class = (
-                PredictionClasses.CHURN
-                if prediction_value == CHURN
-                else PredictionClasses.NOT_CHURN
+            prediction_value = int(np.argmax(pred))
+
+            prediction_probability = round(
+                float(pred[prediction_value]), MAX_NUM_DECIMAL_PLACES
             )
-            prediction_probability = round(float(proba[0]), MAX_NUM_DECIMAL_PLACES)
+
+            prediction_class = (
+                PredictionClasses.CHURN.value
+                if prediction_value == CHURN
+                else PredictionClasses.NOT_CHURN.value
+            )
         except TypeError as error:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
