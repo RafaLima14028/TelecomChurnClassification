@@ -268,7 +268,7 @@ Verifica se a aplicação está em execução e se o modelo foi carregado em mem
 
 ### `POST /predict`
 
-Recebe os dados do cliente e retorna a classe prevista e a probabilidade de churn. Os campos de entrada devem ser enviados em `snake_case`.
+Recebe os dados do cliente e retorna a classe prevista e a probabilidade de churn. Os campos de entrada devem ser enviados em `snake_case` (ou utilizando os aliases originais das colunas).
 
 **Exemplo de requisição:**
 
@@ -292,13 +292,28 @@ Recebe os dados do cliente e retorna a classe prevista e a probabilidade de chur
   "payment_method": "Electronic check",
   "monthly_charges": 89.85,
   "total_charges": 539.1,
-  "is_male": 1,
-  "num_additional_services": 2,
-  "historical_avg_monthly_charge": 89.85,
-  "monthly_charge_per_service": 29.95,
-  "has_family": 1
+  "is_male": 1
 }
 ```
+
+**Regras de validação dos campos de entrada:**
+
+- **Flags binárias (`0` ou `1`):** `senior_citizen`, `partner`, `dependents`, `phone_service`, `multiple_lines`, `online_security`, `online_backup`, `device_protection`, `tech_support`, `streaming_tv`, `streaming_movies`, `paperless_billing` e `is_male`.
+- **Valores numéricos não negativos (`>= 0`):** `tenure_months` (`int`), `monthly_charges` (`float`) e `total_charges` (`float`).
+- **`internet_service`:** `"DSL"`, `"Fiber optic"` ou `"No"`.
+- **`contract`:** `"Month-to-month"`, `"One year"` ou `"Two year"`.
+- **`payment_method`:** `"Bank transfer (automatic)"`, `"Credit card (automatic)"`, `"Electronic check"` ou `"Mailed check"`.
+
+**Campos derivados calculados automaticamente:**
+
+Os atributos abaixo não precisam ser enviados na requisição — eles são gerados internamente pela API via `@computed_field` em [schemas.py](./src/telecomchurnclassification/schemas.py):
+
+| Campo | Tipo | Cálculo |
+| --- | --- | --- |
+| `num_additional_services` | `int` | `online_security + device_protection + tech_support + streaming_tv + streaming_movies` |
+| `historical_avg_monthly_charge` | `float` | `total_charges / tenure_months` (ou `0.0` quando `tenure_months <= 0`) |
+| `monthly_charge_per_service` | `float` | `total_charges / max(num_additional_services, 1)` |
+| `has_family` | `0 \| 1` | `min(partner + dependents, 1)` |
 
 **Formato da resposta (`200 OK`):**
 
