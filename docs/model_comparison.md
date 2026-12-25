@@ -7,13 +7,11 @@ Este documento registra os resultados dos experimentos realizados nas **Etapas 1
 ## 1. Metodologia de Avaliação
 
 * **Divisão dos Dados (Hold-out):** Separação estratificada (`train_test_split`, `test_size=0.2`, `stratify=y`, `random_state=42`) sobre o dataset tratado na EDA (`data/Telco_customer_churn_eda.csv`), isolando **20%** dos dados (1.409 amostras, sendo 374 casos reais de Churn e 1.035 de Retenção) exclusivamente para avaliação final.
-* **Estratégia de Validação e Otimização:** `GridSearchCV` aplicado exclusivamente no conjunto de treino para evitar *data leakage*, com `scoring="f1"` e `refit=True`. No **Random Forest** e no **MLPClassifier**, foi utilizada Validação Cruzada Estratificada explícita (`StratifiedKFold`, `n_splits=5`, `shuffle=True`, `random_state=42`). Já no último treinamento do **Baseline (Regressão Logística)** (`logistic_regression_baseline - Without CV` no MLflow), não foi configurado `StratifiedKFold` explícito via parâmetro `cv` (utilizando apenas o comportamento padrão interno do `GridSearchCV`, sem embaralhamento controlado por `random_state=42`).
+* **Estratégia de Validação e Otimização:** `GridSearchCV` aplicado exclusivamente no conjunto de treino para evitar *data leakage*, com `scoring="f1"` e `refit=True`. No **Random Forest** e no **MLPClassifier**, foi utilizada Validação Cruzada Estratificada explícita (`StratifiedKFold`, `n_splits=5`, `shuffle=True`, `random_state=42`). No **MLPClassifier**, após o `GridSearchCV`, aplicou-se também ajuste de limiar de decisão (`TunedThresholdClassifierCV`, `scoring="f1"`, `cv=cv`) para compensar o desbalanceamento das classes (já que o `MLPClassifier` não possui `class_weight="balanced"`). Já no **Baseline (Regressão Logística)** (`logistic_regression_baseline`), utilizou-se `cv=None` no `GridSearchCV` (comportamento padrão de 5 partições estratificadas, sem embaralhamento controlado por `random_state=42`).
 * **Pré-processamento (encapsulado em `Pipeline` + `ColumnTransformer`):**
   * Valores ausentes e engenharia de atributos (`Num Additional Services`, `Historical AVG Monthly Charge`, `Monthly Charge per Service`, `Has Family`) tratados previamente na etapa de EDA (`notebooks/eda.ipynb`).
-  * `StandardScaler` aplicado às 6 variáveis numéricas (`Tenure Months`, `Monthly Charges`, `Total Charges`, `Num Additional Services`, `Historical AVG Monthly Charge`, `Monthly Charge per Service`).
-  * `OneHotEncoder(handle_unknown="ignore", sparse_output=False)` aplicado às 3 variáveis categóricas (`Internet Service`, `Contract`, `Payment Method`), com `remainder="passthrough"` para as demais colunas binárias.
-  * Na **Regressão Logística**, o `Pipeline` inclui ainda seleção de atributos com `SelectKBest(score_func=f_classif)`.
-    * *Por que apenas na Regressão Logística?* Por ser um modelo linear, a Regressão Logística é mais sensível a ruído e colinearidade, e o teste ANOVA F-value (`f_classif`) avalia justamente a relação linear univariada com o `Target` (testando $k \in \{5, 10, 15, 20, 24\}$ no `GridSearchCV` para reduzir dimensionalidade sem perder sinal). Já o **Random Forest** realiza seleção implícita de atributos nas divisões das árvores e o **MLPClassifier** aprende interações não lineares nas camadas ocultas (controlando complexidade com regularização `alpha` e `early_stopping`); aplicar um filtro linear univariado antes desses dois modelos poderia descartar variáveis úteis apenas em combinações não lineares.
+  * `StandardScaler` aplicado às 6 variáveis numéricas (`Tenure Months`, `Monthly Charges`, `Total Charges`, `Num Additional Services`, `Historical AVG Monthly Charge`, `Monthly Charge per Service`) na **Regressão Logística** e no **MLPClassifier** (no **Random Forest**, modelos de árvore são invariantes à escala e não utilizam `StandardScaler`).
+  * `OneHotEncoder` aplicado às 3 variáveis categóricas (`Internet Service`, `Contract`, `Payment Method`), com `drop="first"` na **Regressão Logística** (para evitar colinearidade perfeita no modelo linear) e `handle_unknown="ignore", sparse_output=False` nos três modelos, mantendo `remainder="passthrough"` para as demais colunas binárias.
 * **Métrica Principal de Negócio/Técnica:** **F1-Score** (usado na seleção da busca em grade) e **Recall** (classe positiva: Churn), apoiados por **PR-AUC** (Precision-Recall AUC), **Precision** e **Accuracy**. *Justificativa: Em telecomunicações (~26,5% de churn no dataset), as classes são desbalanceadas; por isso a **PR-AUC** é mais informativa que a AUC-ROC, e o custo de perder um cliente sem agir (Falso Negativo) é superior ao custo de oferecer uma ação de retenção a um cliente que não cancelaria (Falso Positivo).*
 
 ---
@@ -24,35 +22,35 @@ Os notebooks registraram no MLflow o melhor **F1-Score médio** obtido no `GridS
 
 | Modelo | Tipo | Melhor F1-Score (`GridSearchCV`) | Tempo Total do Experimento (`GridSearchCV` + MLflow) |
 | :--- | :--- | :---: | :---: |
-| **Regressão Logística** *(Baseline - sem `cv` explícito)* | Linear | **`0.6474`** | `428.91s` (~7m 09s) |
-| **Random Forest** | Ensemble (Árvores) | `0.6464` | `4684.90s` (~78m 05s) |
-| **MLPClassifier** | Rede Neural | `0.6337` | `1003.12s` (~16m 43s) |
+| **Random Forest** | Ensemble (Árvores) | **`0.6495`** | `3984.66s` (~66m 25s) |
+| **MLPClassifier** *(com `TunedThresholdClassifierCV`)* | Rede Neural | `0.6487` | `780.37s` (~13m 00s) |
+| **Regressão Logística** *(Baseline - `cv=None`)* | Linear | `0.6474` | `150.53s` (~2m 31s) |
 
 ### Melhores Hiperparâmetros Encontrados
 
 | Modelo | Notebook | Parâmetro | Valor |
 | :--- | :--- | :--- | :--- |
-| **Regressão Logística** | `notebooks/logistic_regression.ipynb` | `selector__k` | `24` |
-| | | `model__C` | `10` |
-| | | `model__class_weight` | `'balanced'` |
-| | | `model__max_iter` | `20` |
-| | | `model__solver` | `'saga'` |
-| **Random Forest** | `notebooks/random_forest.ipynb` | `n_estimators` | `500` |
-| | | `max_depth` | `None` |
-| | | `min_samples_leaf` | `50` |
-| | | `min_samples_split` | `10` |
+| **Regressão Logística** | `notebooks/logistic_regression.ipynb` | `model__C` | `1.0` |
+| | | `model__max_iter` | `1000` |
+| | | `model__solver` | `'lbfgs'` |
+| | | `class_weight` *(fixo)* | `'balanced'` |
+| **Random Forest** | `notebooks/random_forest.ipynb` | `n_estimators` | `100` |
+| | | `max_depth` | `10` |
+| | | `min_samples_leaf` | `5` |
+| | | `min_samples_split` | `100` |
 | | | `bootstrap` | `True` |
 | | | `class_weight` *(fixo)* | `'balanced'` |
-| **MLPClassifier** | `notebooks/mlp.ipynb` | `hidden_layer_sizes` | `(32, 16)` |
-| | | `activation` | `'tanh'` |
+| **MLPClassifier** | `notebooks/mlp.ipynb` | `hidden_layer_sizes` | `(16,)` |
+| | | `activation` | `'relu'` |
 | | | `solver` | `'adam'` |
-| | | `alpha` | `0.0001` |
-| | | `learning_rate_init` | `0.01` |
+| | | `alpha` | `1e-05` |
+| | | `learning_rate_init` | `0.003` |
 | | | `batch_size` | `64` |
 | | | `early_stopping` | `True` |
 | | | `n_iter_no_change` | `15` |
 | | | `max_iter` | `500` |
 | | | `shuffle` | `True` |
+| | | `best_threshold` *(`TunedThresholdClassifierCV`)* | `0.2980` |
 
 ---
 
@@ -62,9 +60,9 @@ Após o `refit` com os melhores hiperparâmetros em todo o conjunto de treino, o
 
 | Modelo | Accuracy | Recall (Churn) | Precision (Churn) | F1-Score | PR-AUC | Falsos Negativos (Clientes perdidos) | Falsos Positivos |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Random Forest** | `0.7573` (75,73%) | `0.7914` (79,14%) | `0.5286` (52,86%) | **`0.6338`** | **`0.6559`** | `78` *(296 VP / 771 VN)* | `264` |
-| **Regressão Logística** *(Baseline)* | `0.7480` (74,80%) | **`0.7968`** (79,68%) | `0.5165` (51,65%) | `0.6267` | `0.6537` | **`76`** *(298 VP / 756 VN)* | `279` |
-| **MLPClassifier** | **`0.7991`** (79,91%) | `0.5615` (56,15%) | **`0.6383`** (63,83%) | `0.5974` | `0.6428` | `164` *(210 VP / 916 VN)* | **`119`** |
+| **Random Forest** | `0.7615` (76,15%) | `0.7914` (79,14%) | `0.5343` (53,43%) | **`0.6379`** | **`0.6600`** | `78` *(296 VP / 777 VN)* | `258` |
+| **MLPClassifier** *(limiar `0.2980`)* | **`0.7672`** (76,72%) | `0.7674` (76,74%) | **`0.5436`** (54,36%) | `0.6364` | `0.6531` | `87` *(287 VP / 794 VN)* | **`241`** |
+| **Regressão Logística** *(Baseline)* | `0.7445` (74,45%) | **`0.7968`** (79,68%) | `0.5120` (51,20%) | `0.6234` | `0.6473` | **`76`** *(298 VP / 751 VN)* | `284` |
 
 ---
 
@@ -73,19 +71,19 @@ Após o `refit` com os melhores hiperparâmetros em todo o conjunto de treino, o
 Em um ambiente produtivo (servido via FastAPI), a escolha do modelo considera métricas estatísticas, custo de erro e características operacionais:
 
 1. **Regressão Logística (Baseline):**
-   * **Prós:** Leve, inferência muito rápida, alta interpretabilidade (pesos das features explicam diretamente o churn) e obteve o maior **Recall** no teste (`79,68%`, apenas 76 falsos negativos) graças ao `class_weight='balanced'`.
-   * **Contras:** Menor precisão (`51,65%`, 279 falsos positivos), não captura relações não lineares complexas e a melhor combinação do grid apresentou `ConvergenceWarning` com `max_iter=20` no solver `saga`.
+   * **Prós:** Leve, inferência muito rápida, alta interpretabilidade (pesos das features explicam diretamente o churn) e obteve o maior **Recall** no teste (`79,68%`, apenas 76 falsos negativos) graças ao `class_weight='balanced'`, convergindo sem *warnings* com `lbfgs` e `max_iter=1000`.
+   * **Contras:** Menor precisão (`51,20%`, 284 falsos positivos) e menor capacidade de capturar relações não lineares complexas.
 2. **Random Forest:**
-   * **Prós:** Captura não linearidades e interações entre variáveis, fornece *Feature Importance* nativa, apresentou o melhor equilíbrio geral no teste (**F1-Score `0.6338`** e **PR-AUC `0.6559`**) com baixa queda entre CV (`0.6464`) e teste (`0.6338`), reduzindo os falsos positivos em relação ao baseline (de 279 para 264) mantendo **Recall** alto (`79,14%`).
-   * **Contras:** Busca em grade custosa (~78 min no experimento) e artefato serializado com 500 árvores tende a ocupar mais memória em disco/RAM do que o modelo linear.
-3. **MLPClassifier (Rede Neural):**
-   * **Prós:** Maior **Accuracy** (`79,91%`) e maior **Precision** (`63,83%`, apenas 119 falsos positivos), útil caso o orçamento de retenção seja muito restrito.
-   * **Contras:** Como o `MLPClassifier` do scikit-learn não possui parâmetro `class_weight`, sem ajuste de limiar (*threshold tuning*) ele teve **Recall** baixo (`56,15%`), deixando passar **164** clientes que cancelaram (mais que o dobro de falsos negativos dos outros dois modelos), além de baixa explicabilidade direta ("caixa-preta").
+   * **Prós:** Captura não linearidades e interações entre variáveis, fornece *Feature Importance* nativa, apresentou o melhor equilíbrio geral no teste (**F1-Score `0.6379`** e **PR-AUC `0.6600`**) com boa generalização frente à validação cruzada (`0.6495`), reduzindo os falsos positivos em relação ao baseline (de 284 para 258) e mantendo **Recall** alto (`79,14%`), com artefato compacto de `100` árvores (`0,97 MB`).
+   * **Contras:** Busca em grade custosa (~66 min no experimento).
+3. **MLPClassifier (Rede Neural com `TunedThresholdClassifierCV`):**
+   * **Prós:** Maior **Accuracy** (`76,72%`) e maior **Precision** (`54,36%`, apenas 241 falsos positivos), alcançando **F1-Score (`0.6364`)** e **Recall (`76,74%`)** muito próximos ao Random Forest após o ajuste de limiar (`0.2980`).
+   * **Contras:** Requer etapa adicional de calibração de limiar (`TunedThresholdClassifierCV`), apresentou **PR-AUC (`0.6531`)** e **Recall** ligeiramente inferiores ao Random Forest (87 vs. 78 falsos negativos) e possui baixa explicabilidade direta ("caixa-preta").
 
 ---
 
 ## 5. Decisão: Modelo Campeão
 
 * **Modelo Selecionado:** **Random Forest** (`RandomForestClassifier` com `Pipeline` completo de pré-processamento)
-* **Artefato e Rastreamento:** Modelo registrado no **MLflow** (`mlflow.db`, experimento `random_forest` / `notebooks/mlruns/2`), com exportação planejada para `models/churn_model_v1.joblib` para consumo pela API FastAPI.
-* **Justificativa da Escolha:** O **Random Forest** alcançou o melhor **F1-Score (`0.6338`)** e a maior **PR-AUC (`0.6559`)** no conjunto de teste inédito, demonstrando boa generalização frente à validação cruzada (`0.6464`). Em relação ao baseline de Regressão Logística, manteve um **Recall** elevado (`79,14%`, 296 de 374 churns detectados, apenas 2 falsos negativos a mais que o baseline) enquanto elevou a **Precision** (`52,86%`) e reduziu os falsos positivos de `279` para `264`, além de superar amplamente o MLPClassifier na detecção de churn (78 vs. 164 falsos negativos) e permitir extração de *Feature Importance* para orientar o time de retenção.
+* **Artefato e Rastreamento:** Modelo registrado no **MLflow** (`mlflow.db`, experimento `random_forest` / `notebooks/mlruns/2`, modelo `m-76beee04530e425583ad9e2095c25979`), para exportação em `models/model.pkl` e consumo pela API FastAPI.
+* **Justificativa da Escolha:** O **Random Forest** alcançou o melhor **F1-Score (`0.6379`)** e a maior **PR-AUC (`0.6600`)** no conjunto de teste inédito, demonstrando boa generalização frente à validação cruzada (`0.6495`). Em relação ao baseline de Regressão Logística, manteve um **Recall** elevado (`79,14%`, 296 de 374 churns detectados, apenas 2 falsos negativos a mais que o baseline) enquanto elevou a **Precision** (`53,43%`) e reduziu os falsos positivos de `284` para `258`; frente ao **MLPClassifier**, entregou maior **PR-AUC** (`0.6600` vs. `0.6531`), maior **Recall** (`79,14%` vs. `76,74%`, 9 falsos negativos a menos) e maior interpretabilidade via *Feature Importance* para orientar o time de retenção.

@@ -336,9 +336,9 @@ Avaliação no conjunto de teste hold-out (`1.409` amostras, sendo `374` casos r
 
 | Modelo | Accuracy | Recall (Churn) | Precision (Churn) | F1-Score | PR-AUC | Falsos Negativos | Falsos Positivos |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Random Forest** *(campeão)* | `0.7573` | `0.7914` | `0.5286` | **`0.6338`** | **`0.6559`** | `78` | `264` |
-| **Regressão Logística** *(baseline)* | `0.7480` | **`0.7968`** | `0.5165` | `0.6267` | `0.6537` | **`76`** | `279` |
-| **MLPClassifier** | **`0.7991`** | `0.5615` | **`0.6383`** | `0.5974` | `0.6428` | `164` | **`119`** |
+| **Random Forest** *(campeão)* | `0.7615` | `0.7914` | `0.5343` | **`0.6379`** | **`0.6600`** | `78` | `258` |
+| **MLPClassifier** *(limiar `0.2980`)* | **`0.7672`** | `0.7674` | **`0.5436`** | `0.6364` | `0.6531` | `87` | **`241`** |
+| **Regressão Logística** *(baseline)* | `0.7445` | **`0.7968`** | `0.5120` | `0.6234` | `0.6473` | **`76`** | `284` |
 
-- **Modelo campeão:** **Random Forest** (`models/model.pkl`), selecionado pelo melhor equilíbrio geral no conjunto de teste (**F1-Score `0.6338`**, **PR-AUC `0.6559`** e **ROC-AUC `0.8514`**), mantendo alto **Recall (`79,14%`)** com menos falsos positivos que o baseline de Regressão Logística (`264` vs. `279`).
+- **Modelo campeão:** **Random Forest** (`models/model.pkl`), selecionado pelo melhor equilíbrio geral no conjunto de teste (**F1-Score `0.6379`**, **PR-AUC `0.6600`** e **ROC-AUC `0.8534`**), mantendo alto **Recall (`79,14%`)** com menos falsos positivos que o baseline de Regressão Logística (`258` vs. `284`) e superando o MLPClassifier em **PR-AUC** (`0.6600` vs. `0.6531`) e **Recall** (`79,14%` vs. `76,74%`).
 - **Observação:** a meta inicial de F1-Score de `0.95` definida no [ML Canvas](./docs/ml_canvas.md#55-critério-de-sucesso) não foi atingida com os dados disponíveis. Análises detalhadas de trade-offs, subgrupos, limiar de decisão e limitações estão em [docs/model_comparison.md](./docs/model_comparison.md) e [docs/model_card.md](./docs/model_card.md).

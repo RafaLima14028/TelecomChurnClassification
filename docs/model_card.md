@@ -4,12 +4,12 @@
 
 - **Nome do Modelo:** `telecomchurnclassification`
 - **Versão da API:** `v1.0.0` (definida em `FastAPI`; pacote em `pyproject.toml`: `0.1.0`)
-- **Data de Treinamento:** 09/12/2026
-- **Rastreamento MLflow:** Experimento `random_forest` (`id=2`), run `620a9689e96a41adb406303b0f08977e`, modelo `m-135d5c06df044d65aab411da16d5e432` ([mlflow.db](../mlflow.db))
+- **Data de Treinamento:** 25/12/2026
+- **Rastreamento MLflow:** Experimento `random_forest` (`id=2`), run `8ac15ea4d5124b348954460e36d2ed10`, modelo `m-76beee04530e425583ad9e2095c25979` ([mlflow.db](../mlflow.db))
 - **Autor(es):** Rafael Alves de Lima
 - **Tipo / Arquitetura:** Classificação binária supervisionada (`Pipeline` `scikit-learn` com `ColumnTransformer` + `RandomForestClassifier`)
 - **Ambiente de Referência:** `Python 3.13.2`, `scikit-learn 1.9.1`, `pandas 3.1.0`, `numpy 2.5.4`, `FastAPI >=0.162.2`
-- **Artefato:** [models/model.pkl](../models/model.pkl) (`3.784.062 bytes` / `3,61 MB`, formato `pickle`)
+- **Artefato:** Modelo `m-76beee04530e425583ad9e2095c25979` no MLflow (`1.013.304 bytes` / `0,97 MB`, formato `pickle`), para exportação em [models/model.pkl](../models/model.pkl) *(nota: o arquivo local `models/model.pkl` ainda mantém a versão anterior de `09/12/2026` até nova exportação via `notebooks/download_champion_model.ipynb`)*.
 
 ---
 
@@ -55,20 +55,19 @@
 
 ## 4. Arquitetura e Hiperparâmetros
 
-- **Pipeline Final (`models/model.pkl`):**
+- **Pipeline Final (MLflow `m-76beee04530e425583ad9e2095c25979`):**
     1. `preprocessor`: `ColumnTransformer(transformers=[("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), ["Internet Service", "Contract", "Payment Method"])], remainder="passthrough")`
-    2. `model`: `RandomForestClassifier(class_weight="balanced", min_samples_leaf=50, min_samples_split=10, n_estimators=500, n_jobs=-1, random_state=42)`
-- **Estrutura da Floresta Treinada:** `500` árvores, profundidade mín/média/máx de `8` / `9,5` / `14`, e número de folhas mín/média/máx de `34` / `45,1` / `51`.
-- **Seleção de Hiperparâmetros:** `GridSearchCV` com `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`, `scoring="f1"` e `refit=True` ([random_forest.ipynb](../notebooks/random_forest.ipynb)), atingindo **F1-Score médio em CV de `0,6464`** (`0.646368`).
-    - _Nota técnica:_ Embora a variável e o registro no MLflow se chamem `random_search` (com `n_iter=50`), a busca executada foi exaustiva (`GridSearchCV`). Das `7.200` combinações/dobras testadas, `3.600` falharam por incluir `None` em listas de hiperparâmetros que não aceitam `None` (`min_samples_leaf`, `min_samples_split`, `n_estimators`), sendo ignoradas como `nan`.
+    2. `model`: `RandomForestClassifier(bootstrap=True, class_weight="balanced", max_depth=10, min_samples_leaf=5, min_samples_split=100, n_estimators=100, n_jobs=-1, random_state=42)`
+- **Estrutura da Floresta Treinada:** `100` árvores, profundidade mín/média/máx de `9` / `10,0` / `10`, e número de folhas mín/média/máx de `48` / `58,6` / `70`.
+- **Seleção de Hiperparâmetros:** `GridSearchCV` com `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`, `scoring="f1"` e `refit=True` ([random_forest.ipynb](../notebooks/random_forest.ipynb)), atingindo **F1-Score médio em CV de `0,6495`** (`0.649483`).
 - **Melhores Hiperparâmetros do Modelo Campeão:**
     ```json
     {
-        "model__n_estimators": 500,
+        "model__n_estimators": 100,
         "model__bootstrap": true,
-        "model__max_depth": null,
-        "model__min_samples_leaf": 50,
-        "model__min_samples_split": 10,
+        "model__max_depth": 10,
+        "model__min_samples_leaf": 5,
+        "model__min_samples_split": 100,
         "model__class_weight": "balanced",
         "model__criterion": "gini",
         "model__max_features": "sqrt",
@@ -80,30 +79,30 @@
 
 | Feature (pós-transformação)                | Importância |
 | ------------------------------------------ | :---------: |
-| `cat__Contract_Month-to-month`             |  `0.1989`   |
-| `remainder__Monthly Charge per Service`    |  `0.1219`   |
-| `remainder__Tenure Months`                 |  `0.1210`   |
-| `cat__Contract_Two year`                   |  `0.0855`   |
-| `cat__Internet Service_Fiber optic`        |  `0.0727`   |
-| `remainder__Dependents`                    |  `0.0678`   |
-| `remainder__Total Charges`                 |  `0.0633`   |
-| `remainder__Monthly Charges`               |  `0.0502`   |
-| `cat__Payment Method_Electronic check`     |  `0.0447`   |
-| `remainder__Historical AVG Monthly Charge` |  `0.0393`   |
+| `cat__Contract_Month-to-month`             |  `0.1886`   |
+| `remainder__Monthly Charge per Service`    |  `0.1288`   |
+| `remainder__Tenure Months`                 |  `0.1225`   |
+| `cat__Contract_Two year`                   |  `0.0792`   |
+| `remainder__Dependents`                    |  `0.0749`   |
+| `remainder__Total Charges`                 |  `0.0617`   |
+| `cat__Internet Service_Fiber optic`        |  `0.0572`   |
+| `remainder__Monthly Charges`               |  `0.0558`   |
+| `cat__Payment Method_Electronic check`     |  `0.0515`   |
+| `remainder__Historical AVG Monthly Charge` |  `0.0435`   |
 
 - **Limiar de Decisão (_Threshold_):** `0.50` (padrão de `model.predict()`). Análise de sensibilidade no conjunto de teste:
 
 |      Threshold       |   Accuracy   |  Precision   |    Recall    |   F1-Score   |
 | :------------------: | :----------: | :----------: | :----------: | :----------: |
-|        `0.30`        |   `0.6416`   |   `0.4214`   |   `0.9385`   |   `0.5816`   |
-|        `0.35`        |   `0.6771`   |   `0.4473`   |   `0.9198`   |   `0.6019`   |
-|        `0.40`        |   `0.7055`   |   `0.4707`   |   `0.8797`   |   `0.6132`   |
-|        `0.45`        |   `0.7360`   |   `0.5016`   |   `0.8422`   |   `0.6287`   |
-| **`0.50`** _(atual)_ | **`0.7573`** | **`0.5286`** | **`0.7914`** | **`0.6338`** |
-|        `0.55`        |   `0.7764`   |   `0.5596`   |   `0.7406`   |   `0.6375`   |
-|        `0.60`        |   `0.7842`   |   `0.5795`   |   `0.6818`   |   `0.6265`   |
-|        `0.65`        |   `0.7999`   |   `0.6250`   |   `0.6150`   |   `0.6199`   |
-|        `0.70`        |   `0.8062`   |   `0.6747`   |   `0.5214`   |   `0.5882`   |
+|        `0.30`        |   `0.6586`   |   `0.4335`   |   `0.9332`   |   `0.5920`   |
+|        `0.35`        |   `0.6941`   |   `0.4614`   |   `0.9118`   |   `0.6128`   |
+|        `0.40`        |   `0.7211`   |   `0.4857`   |   `0.8636`   |   `0.6218`   |
+|        `0.45`        |   `0.7388`   |   `0.5049`   |   `0.8316`   |   `0.6283`   |
+| **`0.50`** _(atual)_ | **`0.7615`** | **`0.5343`** | **`0.7914`** | **`0.6379`** |
+|        `0.55`        |   `0.7743`   |   `0.5558`   |   `0.7460`   |   `0.6370`   |
+|        `0.60`        |   `0.7835`   |   `0.5779`   |   `0.6845`   |   `0.6267`   |
+|        `0.65`        |   `0.7956`   |   `0.6156`   |   `0.6123`   |   `0.6139`   |
+|        `0.70`        |   `0.8041`   |   `0.6561`   |   `0.5508`   |   `0.5988`   |
 
 ---
 
@@ -115,42 +114,44 @@
 
 | Métrica                               |  Valor   | Observação                                                               |
 | ------------------------------------- | :------: | ------------------------------------------------------------------------ |
-| **ROC-AUC**                           | `0.8514` | Capacidade geral de ordenação das classes                                |
-| **PR-AUC** (`auc(recall, precision)`) | `0.6559` | Foco na classe minoritária (`Target = 1`); _Average Precision_: `0.6567` |
-| **Precision**                         | `0.5286` | Dos `560` previstos como churn, `296` realmente cancelaram               |
+| **ROC-AUC**                           | `0.8534` | Capacidade geral de ordenação das classes                                |
+| **PR-AUC** (`auc(recall, precision)`) | `0.6600` | Foco na classe minoritária (`Target = 1`); _Average Precision_: `0.6607` |
+| **Precision**                         | `0.5343` | Dos `554` previstos como churn, `296` realmente cancelaram               |
 | **Recall**                            | `0.7914` | Dos `374` churns reais, o modelo capturou `296` (`78` falsos negativos)  |
-| **F1-Score**                          | `0.6338` | Superior à Regressão Logística (`0.6267`) e ao MLPClassifier (`0.5974`)  |
-| **Acurácia**                          | `0.7573` | Referência geral (`1.067` acertos em `1.409` amostras)                   |
-| **Log Loss**                          | `0.4811` | Qualidade probabilística das predições                                   |
-| **Brier Score**                       | `0.1604` | Erro quadrático médio das probabilidades estimadas                       |
+| **F1-Score**                          | `0.6379` | Superior ao MLPClassifier (`0.6364`) e à Regressão Logística (`0.6234`)  |
+| **Acurácia**                          | `0.7615` | Referência geral (`1.073` acertos em `1.409` amostras)                   |
+| **Log Loss**                          | `0.4736` | Qualidade probabilística das predições                                   |
+| **Brier Score**                       | `0.1580` | Erro quadrático médio das probabilidades estimadas                       |
 
-- **Matriz de Confusão (Teste, limiar `0.50`):** VN = `771`, FP = `264`, FN = `78`, VP = `296`.
-- **Aderência à Meta Inicial:** O [ml_canvas.md](./ml_canvas.md) estabeleceu como critério de sucesso um F1-Score de `0,95`, meta **não atingida** pelo modelo atual (`0,6338`) e que deve ser recalibrada junto aos stakeholders considerando os dados disponíveis e o retorno financeiro real.
+- **Matriz de Confusão (Teste, limiar `0.50`):** VN = `777`, FP = `258`, FN = `78`, VP = `296`.
+- **Aderência à Meta Inicial:** O [ml_canvas.md](./ml_canvas.md) estabeleceu como critério de sucesso um F1-Score de `0,95`, meta **não atingida** pelo modelo atual (`0,6379`) e que deve ser recalibrada junto aos stakeholders considerando os dados disponíveis e o retorno financeiro real.
 
 ### Desempenho por Subgrupos (Análise de Fatias no Teste)
 
 | Subgrupo                                       | Volume (n) | Churn Real (n / %) |  Recall  | Precision | F1-Score | ROC-AUC  |
 | ---------------------------------------------- | :--------: | :----------------: | :------: | :-------: | :------: | :------: |
-| Contrato `Month-to-month`                      |   `773`    |  `329` (`42,6%`)   | `0.8936` | `0.5307`  | `0.6659` | `0.7551` |
-| Contrato `One year` / `Two year`               |   `636`    |   `45` (`7,1%`)    | `0.0444` | `0.3333`  | `0.0784` | `0.8466` |
-| Contrato `One year`                            |   `300`    |   `36` (`12,0%`)   | `0.0556` | `0.3333`  | `0.0952` | `0.7946` |
-| Contrato `Two year`                            |   `336`    |    `9` (`2,7%`)    | `0.0000` | `0.0000`  | `0.0000` | `0.8152` |
-| Clientes novos (`Tenure Months <= 6`)          |   `311`    |  `173` (`55,6%`)   | `0.9422` | `0.6318`  | `0.7564` | `0.7591` |
-| Clientes intermediários (`Tenure Months 7–23`) |   `323`    |   `96` (`29,7%`)   | `0.8333` | `0.4651`  | `0.5970` | `0.7844` |
-| Clientes antigos (`Tenure Months >= 24`)       |   `775`    |  `105` (`13,5%`)   | `0.5048` | `0.4077`  | `0.4511` | `0.8462` |
-| Idosos (`Senior Citizen == 1`)                 |   `222`    |   `98` (`44,1%`)   | `0.8673` | `0.6159`  | `0.7203` | `0.7813` |
-| Não idosos (`Senior Citizen == 0`)             |   `1187`   |  `276` (`23,3%`)   | `0.7645` | `0.5000`  | `0.6046` | `0.8553` |
-| `Is Male == 1`                                 |   `722`    |  `181` (`25,1%`)   | `0.8011` | `0.5017`  | `0.6170` | `0.8562` |
-| `Is Male == 0`                                 |   `687`    |  `193` (`28,1%`)   | `0.7824` | `0.5572`  | `0.6509` | `0.8474` |
-| Internet `Fiber optic`                         |   `613`    |  `252` (`41,1%`)   | `0.8770` | `0.5498`  | `0.6758` | `0.7952` |
-| Internet `DSL`                                 |   `484`    |   `97` (`20,0%`)   | `0.6598` | `0.4961`  | `0.5664` | `0.8354` |
-| Internet `No`                                  |   `312`    |   `25` (`8,0%`)    | `0.4400` | `0.3793`  | `0.4074` | `0.8923` |
-| Pagamento `Electronic check`                   |   `474`    |  `206` (`43,5%`)   | `0.8689` | `0.5647`  | `0.6845` | `0.7843` |
-| Outros meios de pagamento                      |   `935`    |  `168` (`18,0%`)   | `0.6964` | `0.4815`  | `0.5693` | `0.8583` |
+| Contrato `Month-to-month`                      |   `773`    |  `329` (`42,6%`)   | `0.8845` | `0.5369`  | `0.6682` | `0.7564` |
+| Contrato `One year` / `Two year`               |   `636`    |   `45` (`7,1%`)    | `0.1111` | `0.4167`  | `0.1754` | `0.8540` |
+| Contrato `One year`                            |   `300`    |   `36` (`12,0%`)   | `0.1389` | `0.4167`  | `0.2083` | `0.8045` |
+| Contrato `Two year`                            |   `336`    |    `9` (`2,7%`)    | `0.0000` | `0.0000`  | `0.0000` | `0.8281` |
+| Clientes novos (`Tenure Months <= 6`)          |   `311`    |  `173` (`55,6%`)   | `0.9364` | `0.6353`  | `0.7570` | `0.7579` |
+| Clientes intermediários (`Tenure Months 7–23`) |   `323`    |   `96` (`29,7%`)   | `0.8125` | `0.4815`  | `0.6047` | `0.7844` |
+| Clientes antigos (`Tenure Months >= 24`)       |   `775`    |  `105` (`13,5%`)   | `0.5333` | `0.4088`  | `0.4628` | `0.8501` |
+| Idosos (`Senior Citizen == 1`)                 |   `222`    |   `98` (`44,1%`)   | `0.8980` | `0.6241`  | `0.7364` | `0.7813` |
+| Não idosos (`Senior Citizen == 0`)             |   `1187`   |  `276` (`23,3%`)   | `0.7536` | `0.5036`  | `0.6038` | `0.8572` |
+| `Is Male == 1`                                 |   `722`    |  `181` (`25,1%`)   | `0.8177` | `0.5139`  | `0.6311` | `0.8559` |
+| `Is Male == 0`                                 |   `687`    |  `193` (`28,1%`)   | `0.7668` | `0.5564`  | `0.6449` | `0.8516` |
+| Internet `Fiber optic`                         |   `613`    |  `252` (`41,1%`)   | `0.8810` | `0.5550`  | `0.6810` | `0.7957` |
+| Internet `DSL`                                 |   `484`    |   `97` (`20,0%`)   | `0.6495` | `0.5081`  | `0.5701` | `0.8372` |
+| Internet `No`                                  |   `312`    |   `25` (`8,0%`)    | `0.4400` | `0.3667`  | `0.4000` | `0.8877` |
+| Pagamento `Electronic check`                   |   `474`    |  `206` (`43,5%`)   | `0.8883` | `0.5666`  | `0.6919` | `0.7860` |
+| Outros meios de pagamento                      |   `935`    |  `168` (`18,0%`)   | `0.6726` | `0.4892`  | `0.5664` | `0.8621` |
 
 ---
 
 ## 6. Desempenho Computacional (Velocidade de Predição em CPU)
+
+> **Nota:** Os tempos de inferência abaixo foram medidos sobre o artefato anterior `models/model.pkl` (`500` árvores, `3,61 MB`, `n_jobs=-1`). O novo modelo campeão no MLflow (`m-76beee04530e425583ad9e2095c25979`) possui `100` árvores (`0,97 MB`) e ainda não foi re-executado neste benchmark após exportação.
 
 ### Ambiente de Benchmark
 
@@ -195,7 +196,7 @@ Para inferência em CPU com 500 árvores relativamente rasas (profundidade médi
 
 ## 7. Limitações Conhecidas
 
-- **Baixa sensibilidade em segmentos de menor taxa base:** Contratos `One year` (recall `5,56%`), `Two year` (recall `0,00%`) e clientes sem internet (recall `44,00%`) ficam sub-detectados com o limiar global `0,50`.
+- **Baixa sensibilidade em segmentos de menor taxa base:** Contratos `One year` (recall `13,89%`), `Two year` (recall `0,00%`) e clientes sem internet (recall `44,00%`) ficam sub-detectados com o limiar global `0,50`.
 - **Imputação pré-split na EDA:** Os `11` valores nulos de `Total Charges` foram preenchidos com a média global em [eda.ipynb](../notebooks/eda.ipynb) antes do `train_test_split`, gerando um leve risco de vazamento estatístico (o ideal é mover a imputação para dentro do `Pipeline`).
 - **Validação de categorias na API:** Em [schemas.py](../src/telecomchurnclassification/schemas.py), `internet_service`, `contract` e `payment_method` estão tipados como `str` genérico (não `Literal`). Categorias inéditas ou com erro de digitação não são rejeitadas com HTTP `422` — são silenciosamente zeradas pelo `OneHotEncoder(handle_unknown="ignore")`.
 - **Features derivadas fornecidas pelo cliente:** `num_additional_services`, `historical_avg_monthly_charge`, `monthly_charge_per_service` e `has_family` são recebidas diretamente no payload em vez de calculadas no servidor, permitindo divergências entre o envio e a definição da EDA.
@@ -208,5 +209,5 @@ Para inferência em CPU com 500 árvores relativamente rasas (profundidade médi
 ## 8. Possíveis Vieses e Considerações Éticas
 
 - **Viés de seleção e histórico:** Os dados refletem clientes e políticas de retenção passadas no estado da Califórnia. Outros estados ou países podem ter padrões diferentes.
-- **Atributos sensíveis:** No conjunto de teste, clientes com `Senior Citizen == 1` apresentam _recall_ maior (`86,73%` vs. `76,45%` para `0`) e _precision_ maior (`61,59%` vs. `50,00%`), acompanhando uma taxa real de churn quase duas vezes maior (`44,1%` vs. `23,3%`). Entre `Is Male == 1` e `0`, os resultados são próximos (recall `80,11%` vs. `78,24%`).
+- **Atributos sensíveis:** No conjunto de teste, clientes com `Senior Citizen == 1` apresentam _recall_ maior (`89,80%` vs. `75,36%` para `0`) e _precision_ maior (`62,41%` vs. `50,36%`), acompanhando uma taxa real de churn quase duas vezes maior (`44,1%` vs. `23,3%`). Entre `Is Male == 1` e `0`, os resultados são próximos (recall `81,77%` vs. `76,68%`).
 - **LGPD / Privacidade:** Embora colunas identificadoras (`CustomerID`, `Zip Code`, `Latitude`, `Longitude`, etc.) tenham sido removidas do treino, a operação real requer anonimização, controle de acesso e rastreamento de consentimento.
