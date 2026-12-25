@@ -9,6 +9,17 @@ from .routes import router as ml_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+    """Gerencia o ciclo de vida da aplicação FastAPI.
+
+    Inicializa o serviço de predição e carrega o modelo na inicialização,
+    garantindo o descarregamento do modelo durante o encerramento.
+
+    Args:
+        app: Instância da aplicação FastAPI.
+
+    Yields:
+        Controle de execução para a aplicação enquanto o modelo permanece em memória.
+    """
     print("Aplicação inicializando...")
 
     app.state.prediction = get_prediction()
@@ -45,6 +56,15 @@ app.include_router(ml_router)
 
 @app.get("/healthy", status_code=status.HTTP_200_OK)
 def healthy(request: Request):
+    """Verifica o status de saúde da API e se o modelo está carregado.
+
+    Args:
+        request: Objeto de requisição HTTP do FastAPI com acesso ao estado da app.
+
+    Returns:
+        Dicionário contendo a chave ``status`` com valor ``"healthy"`` se o modelo
+        estiver carregado ou ``"unhealthy"`` caso contrário.
+    """
     is_model_loaded = request.app.state.prediction.check_model_is_loaded()
 
     return {"status": "healthy" if is_model_loaded else "unhealthy"}
