@@ -9,7 +9,7 @@
 - **Autor(es):** Rafael Alves de Lima
 - **Tipo / Arquitetura:** Classificação binária supervisionada (`Pipeline` `scikit-learn` com `ColumnTransformer` + `RandomForestClassifier`)
 - **Ambiente de Referência:** `Python 3.13.2`, `scikit-learn 1.9.1`, `pandas 3.1.0`, `numpy 2.5.4`, `FastAPI >=0.162.2`
-- **Artefato:** Modelo `m-76beee04530e425583ad9e2095c25979` no MLflow (`1.013.304 bytes` / `0,97 MB`, formato `pickle`), para exportação em [models/model.pkl](../models/model.pkl) *(nota: o arquivo local `models/model.pkl` ainda mantém a versão anterior de `09/12/2026` até nova exportação via `notebooks/download_champion_model.ipynb`)*.
+- **Artefato:** Modelo `m-76beee04530e425583ad9e2095c25979` no MLflow (`1.013.304 bytes` / `0,97 MB`, formato `pickle`), para exportação em [models/model.pkl](../models/model.pkl)
 
 ---
 
