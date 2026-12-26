@@ -144,12 +144,12 @@
 
 ## Entregáveis
 
-| Etapas  | Onde está                                                                                                                                                                                  |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Etapa 1 | ML Canvas: [docs/ml_canvas.md](./docs/ml_canvas.md)<br>Notebook de EDA: [notebooks/eda.ipynb](./notebooks/eda.ipynb)<br>Definição de Métricas: [docs/ml_canvas.md](./docs/ml_canvas.md#5-métricas-e-avaliação)<br>Baseline de regressão logística: [notebooks/logistic_regression.ipynb](./notebooks/logistic_regression.ipynb) |
+| Etapas  | Onde está                                                                                                                                                                                                                                                                                                                                                |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Etapa 1 | ML Canvas: [docs/ml_canvas.md](./docs/ml_canvas.md)<br>Notebook de EDA: [notebooks/eda.ipynb](./notebooks/eda.ipynb)<br>Definição de Métricas: [docs/ml_canvas.md](./docs/ml_canvas.md#5-métricas-e-avaliação)<br>Baseline de regressão logística: [notebooks/logistic_regression.ipynb](./notebooks/logistic_regression.ipynb)                          |
 | Etapa 2 | Random Forest (ensemble): [notebooks/random_forest.ipynb](./notebooks/random_forest.ipynb)<br>MLPClassifier: [notebooks/mlp.ipynb](./notebooks/mlp.ipynb)<br>Experimentos: [mlflow.db](./mlflow.db)<br>Modelo final treinado: [models/model.pkl](./models/model.pkl)<br>Comparação entre modelos: [docs/model_comparison.md](./docs/model_comparison.md) |
-| Etapa 3 | Criação e refatoração da API em FastAPI: [src/telecomchurnclassification/](./src/telecomchurnclassification/)<br>Testes Pytest: [tests/](./tests/) |
-| Etapa 4 | Finalização do README: [este arquivo](./README.md)<br>Model Card: [docs/model_card.md](./docs/model_card.md)<br>Gravação do vídeo: *pendente* |
+| Etapa 3 | Criação e refatoração da API em FastAPI: [src/telecomchurnclassification/](./src/telecomchurnclassification/)<br>Testes Pytest: [tests/](./tests/)                                                                                                                                                                                                       |
+| Etapa 4 | Finalização do README: [este arquivo](./README.md)<br>Model Card: [docs/model_card.md](./docs/model_card.md)<br>Gravação do vídeo: _pendente_                                                                                                                                                                                                            |
 
 ## O que foi realizado
 
@@ -177,6 +177,9 @@
 - [ ] Gravação do vídeo (método STAR)
 - Opcionais:
     - [x] Criação do Dockerfile e .dockerignore
+    - [x] Predição em lote (`POST /predict/batch`)
+    - [ ] GitHub Actions (`ruff` + `pytest` + build Docker)
+    - [ ] Explicabilidade com SHAP (notebook/API)
 
 ## Dataset
 
@@ -262,7 +265,7 @@ Verifica se a aplicação está em execução e se o modelo foi carregado em mem
 
 ```json
 {
-  "status": "healthy"
+    "status": "healthy"
 }
 ```
 
@@ -274,25 +277,25 @@ Recebe os dados do cliente e retorna a classe prevista e a probabilidade associa
 
 ```json
 {
-  "senior_citizen": 0,
-  "partner": 1,
-  "dependents": 0,
-  "tenure_months": 6,
-  "phone_service": 1,
-  "multiple_lines": 0,
-  "internet_service": "Fiber optic",
-  "online_security": 0,
-  "online_backup": 0,
-  "device_protection": 0,
-  "tech_support": 0,
-  "streaming_tv": 1,
-  "streaming_movies": 1,
-  "contract": "Month-to-month",
-  "paperless_billing": 1,
-  "payment_method": "Electronic check",
-  "monthly_charges": 89.85,
-  "total_charges": 539.1,
-  "is_male": 1
+    "senior_citizen": 0,
+    "partner": 1,
+    "dependents": 0,
+    "tenure_months": 6,
+    "phone_service": 1,
+    "multiple_lines": 0,
+    "internet_service": "Fiber optic",
+    "online_security": 0,
+    "online_backup": 0,
+    "device_protection": 0,
+    "tech_support": 0,
+    "streaming_tv": 1,
+    "streaming_movies": 1,
+    "contract": "Month-to-month",
+    "paperless_billing": 1,
+    "payment_method": "Electronic check",
+    "monthly_charges": 89.85,
+    "total_charges": 539.1,
+    "is_male": 1
 }
 ```
 
@@ -308,19 +311,19 @@ Recebe os dados do cliente e retorna a classe prevista e a probabilidade associa
 
 Os atributos abaixo não precisam ser enviados na requisição — eles são gerados internamente pela API via `@computed_field` em [schemas.py](./src/telecomchurnclassification/schemas.py):
 
-| Campo | Tipo | Cálculo |
-| --- | --- | --- |
-| `num_additional_services` | `int` | `online_security + online_backup + device_protection + tech_support + streaming_tv + streaming_movies` |
-| `historical_avg_monthly_charge` | `float` | `total_charges / tenure_months` (ou `0.0` quando `tenure_months <= 0`) |
-| `monthly_charge_per_service` | `float` | `monthly_charges / max(num_additional_services, 1)` |
-| `has_family` | `0 \| 1` | `min(partner + dependents, 1)` |
+| Campo                           | Tipo     | Cálculo                                                                                                |
+| ------------------------------- | -------- | ------------------------------------------------------------------------------------------------------ |
+| `num_additional_services`       | `int`    | `online_security + online_backup + device_protection + tech_support + streaming_tv + streaming_movies` |
+| `historical_avg_monthly_charge` | `float`  | `total_charges / tenure_months` (ou `0.0` quando `tenure_months <= 0`)                                 |
+| `monthly_charge_per_service`    | `float`  | `monthly_charges / max(num_additional_services, 1)`                                                    |
+| `has_family`                    | `0 \| 1` | `min(partner + dependents, 1)`                                                                         |
 
 **Formato da resposta (`200 OK`):**
 
-| Campo | Tipo | Descrição |
-| --- | --- | --- |
-| `prediction_value` | `int` | `1` para churn e `0` para não churn |
-| `prediction_class` | `str` | `"Churn"` ou `"Not Churn"` |
+| Campo                    | Tipo    | Descrição                                                                  |
+| ------------------------ | ------- | -------------------------------------------------------------------------- |
+| `prediction_value`       | `int`   | `1` para churn e `0` para não churn                                        |
+| `prediction_class`       | `str`   | `"Churn"` ou `"Not Churn"`                                                 |
 | `prediction_probability` | `float` | Probabilidade associada à classe predita (arredondada em 4 casas decimais) |
 
 ### `POST /predict/batch`
@@ -331,50 +334,50 @@ Recebe uma lista de clientes no campo `items` e retorna as predições de churn 
 
 ```json
 {
-  "items": [
-    {
-      "senior_citizen": 0,
-      "partner": 1,
-      "dependents": 0,
-      "tenure_months": 6,
-      "phone_service": 1,
-      "multiple_lines": 0,
-      "internet_service": "Fiber optic",
-      "online_security": 0,
-      "online_backup": 0,
-      "device_protection": 0,
-      "tech_support": 0,
-      "streaming_tv": 1,
-      "streaming_movies": 1,
-      "contract": "Month-to-month",
-      "paperless_billing": 1,
-      "payment_method": "Electronic check",
-      "monthly_charges": 89.85,
-      "total_charges": 539.1,
-      "is_male": 1
-    },
-    {
-      "senior_citizen": 0,
-      "partner": 1,
-      "dependents": 1,
-      "tenure_months": 48,
-      "phone_service": 1,
-      "multiple_lines": 1,
-      "internet_service": "DSL",
-      "online_security": 1,
-      "online_backup": 1,
-      "device_protection": 1,
-      "tech_support": 1,
-      "streaming_tv": 0,
-      "streaming_movies": 0,
-      "contract": "Two year",
-      "paperless_billing": 0,
-      "payment_method": "Credit card (automatic)",
-      "monthly_charges": 65.5,
-      "total_charges": 3144.0,
-      "is_male": 0
-    }
-  ]
+    "items": [
+        {
+            "senior_citizen": 0,
+            "partner": 1,
+            "dependents": 0,
+            "tenure_months": 6,
+            "phone_service": 1,
+            "multiple_lines": 0,
+            "internet_service": "Fiber optic",
+            "online_security": 0,
+            "online_backup": 0,
+            "device_protection": 0,
+            "tech_support": 0,
+            "streaming_tv": 1,
+            "streaming_movies": 1,
+            "contract": "Month-to-month",
+            "paperless_billing": 1,
+            "payment_method": "Electronic check",
+            "monthly_charges": 89.85,
+            "total_charges": 539.1,
+            "is_male": 1
+        },
+        {
+            "senior_citizen": 0,
+            "partner": 1,
+            "dependents": 1,
+            "tenure_months": 48,
+            "phone_service": 1,
+            "multiple_lines": 1,
+            "internet_service": "DSL",
+            "online_security": 1,
+            "online_backup": 1,
+            "device_protection": 1,
+            "tech_support": 1,
+            "streaming_tv": 0,
+            "streaming_movies": 0,
+            "contract": "Two year",
+            "paperless_billing": 0,
+            "payment_method": "Credit card (automatic)",
+            "monthly_charges": 65.5,
+            "total_charges": 3144.0,
+            "is_male": 0
+        }
+    ]
 }
 ```
 
@@ -384,16 +387,16 @@ Retorna uma lista JSON (`list`), em que cada elemento segue o mesmo formato de r
 
 ```json
 [
-  {
-    "prediction_value": 1,
-    "prediction_class": "Churn",
-    "prediction_probability": 0.7842
-  },
-  {
-    "prediction_value": 0,
-    "prediction_class": "Not Churn",
-    "prediction_probability": 0.9125
-  }
+    {
+        "prediction_value": 1,
+        "prediction_class": "Churn",
+        "prediction_probability": 0.7842
+    },
+    {
+        "prediction_value": 0,
+        "prediction_class": "Not Churn",
+        "prediction_probability": 0.9125
+    }
 ]
 ```
 
@@ -408,11 +411,11 @@ Retorna uma lista JSON (`list`), em que cada elemento segue o mesmo formato de r
 
 Avaliação no conjunto de teste hold-out (`1.409` amostras, sendo `374` casos reais de churn e `1.035` de retenção), com limiar padrão `0.50`:
 
-| Modelo | Accuracy | Recall (Churn) | Precision (Churn) | F1-Score | PR-AUC | Falsos Negativos | Falsos Positivos |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Random Forest** *(campeão)* | `0.7615` | `0.7914` | `0.5343` | **`0.6379`** | **`0.6600`** | `78` | `258` |
-| **MLPClassifier** *(limiar `0.2980`)* | **`0.7672`** | `0.7674` | **`0.5436`** | `0.6364` | `0.6531` | `87` | **`241`** |
-| **Regressão Logística** *(baseline)* | `0.7445` | **`0.7968`** | `0.5120` | `0.6234` | `0.6473` | **`76`** | `284` |
+| Modelo                                |   Accuracy   | Recall (Churn) | Precision (Churn) |   F1-Score   |    PR-AUC    | Falsos Negativos | Falsos Positivos |
+| :------------------------------------ | :----------: | :------------: | :---------------: | :----------: | :----------: | :--------------: | :--------------: |
+| **Random Forest** _(campeão)_         |   `0.7615`   |    `0.7914`    |     `0.5343`      | **`0.6379`** | **`0.6600`** |       `78`       |      `258`       |
+| **MLPClassifier** _(limiar `0.2980`)_ | **`0.7672`** |    `0.7674`    |   **`0.5436`**    |   `0.6364`   |   `0.6531`   |       `87`       |    **`241`**     |
+| **Regressão Logística** _(baseline)_  |   `0.7445`   |  **`0.7968`**  |     `0.5120`      |   `0.6234`   |   `0.6473`   |     **`76`**     |      `284`       |
 
 - **Modelo campeão:** **Random Forest** (`models/model.pkl`), selecionado pelo melhor equilíbrio geral no conjunto de teste (**F1-Score `0.6379`**, **PR-AUC `0.6600`** e **ROC-AUC `0.8534`**), mantendo alto **Recall (`79,14%`)** com menos falsos positivos que o baseline de Regressão Logística (`258` vs. `284`) e superando o MLPClassifier em **PR-AUC** (`0.6600` vs. `0.6531`) e **Recall** (`79,14%` vs. `76,74%`).
 - **Observação:** a meta inicial de F1-Score de `0.95` definida no [ML Canvas](./docs/ml_canvas.md#55-critério-de-sucesso) não foi atingida com os dados disponíveis. Análises detalhadas de trade-offs, subgrupos, limiar de decisão e limitações estão em [docs/model_comparison.md](./docs/model_comparison.md) e [docs/model_card.md](./docs/model_card.md).
