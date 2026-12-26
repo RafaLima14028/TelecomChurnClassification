@@ -168,6 +168,16 @@ class FeaturesInputRequest(BaseModel):
         return df
 
 
+class FeaturesInputBatchRequest(BaseModel):
+    """Schema de entrada para predição de churn em lote.
+
+    Attributes:
+        items: Lista de objetos com as características dos clientes para predição.
+    """
+
+    items: list[FeaturesInputRequest]
+
+
 class PredictionResponse(BaseModel):
     """Schema de resposta da predição de churn.
 

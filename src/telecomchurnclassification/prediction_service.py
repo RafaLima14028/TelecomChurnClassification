@@ -5,7 +5,7 @@ import pandas as pd
 from fastapi import HTTPException, status
 from sklearn.pipeline import Pipeline
 
-from .schemas import PredictionClasses, PredictionResponse
+from .schemas import FeaturesInputBatchRequest, PredictionClasses, PredictionResponse
 from .variables import CHURN, MAX_NUM_DECIMAL_PLACES, MODEL_PATH
 
 
@@ -81,6 +81,30 @@ class Prediction:
             prediction_class=prediction_class,
             prediction_probability=prediction_probability,
         )
+
+    def predict_batch(self, features: FeaturesInputBatchRequest):
+        """Realiza a predição de churn em lote para múltiplos clientes.
+
+        Converte cada item da requisição em um DataFrame e executa a predição
+        individual utilizando o método ``predict``.
+
+        Args:
+            features: Requisição em lote contendo a lista de características dos
+                clientes a serem avaliados.
+
+        Returns:
+            Lista de objetos ``PredictionResponse`` com o índice da classe predita,
+            o rótulo da classe e a probabilidade associada para cada cliente.
+        """
+        list_of_response = []
+
+        for feat in features.items:
+            df = feat.to_dataframe()
+
+            pred = self.predict(df)
+            list_of_response.append(pred)
+
+        return list_of_response
 
     def _predict_with_cast(
         self, data_to_predict: pd.DataFrame

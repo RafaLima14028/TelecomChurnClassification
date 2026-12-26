@@ -228,7 +228,7 @@ Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://
 │       ├── __init__.py                      # Inicialização do pacote
 │       ├── main.py                          # App FastAPI, lifespan e /healthy
 │       ├── prediction_service.py            # Carregamento do modelo e predição
-│       ├── routes.py                        # Rotas da API (endpoint /predict)
+│       ├── routes.py                        # Rotas da API (endpoints /predict e /predict/batch)
 │       ├── schemas.py                       # Schemas Pydantic de entrada e saída
 │       └── variables.py                     # Constantes e caminho do modelo
 ├── tests/
@@ -310,9 +310,9 @@ Os atributos abaixo não precisam ser enviados na requisição — eles são ger
 
 | Campo | Tipo | Cálculo |
 | --- | --- | --- |
-| `num_additional_services` | `int` | `online_security + device_protection + tech_support + streaming_tv + streaming_movies` |
+| `num_additional_services` | `int` | `online_security + online_backup + device_protection + tech_support + streaming_tv + streaming_movies` |
 | `historical_avg_monthly_charge` | `float` | `total_charges / tenure_months` (ou `0.0` quando `tenure_months <= 0`) |
-| `monthly_charge_per_service` | `float` | `total_charges / max(num_additional_services, 1)` |
+| `monthly_charge_per_service` | `float` | `monthly_charges / max(num_additional_services, 1)` |
 | `has_family` | `0 \| 1` | `min(partner + dependents, 1)` |
 
 **Formato da resposta (`200 OK`):**
@@ -322,6 +322,80 @@ Os atributos abaixo não precisam ser enviados na requisição — eles são ger
 | `prediction_value` | `int` | `1` para churn e `0` para não churn |
 | `prediction_class` | `str` | `"Churn"` ou `"Not Churn"` |
 | `prediction_probability` | `float` | Probabilidade associada à classe predita (arredondada em 4 casas decimais) |
+
+### `POST /predict/batch`
+
+Recebe uma lista de clientes no campo `items` e retorna as predições de churn em lote. Cada item da lista segue o mesmo schema, as mesmas regras de validação e os mesmos campos derivados calculados automaticamente descritos em [`POST /predict`](#post-predict).
+
+**Exemplo de requisição:**
+
+```json
+{
+  "items": [
+    {
+      "senior_citizen": 0,
+      "partner": 1,
+      "dependents": 0,
+      "tenure_months": 6,
+      "phone_service": 1,
+      "multiple_lines": 0,
+      "internet_service": "Fiber optic",
+      "online_security": 0,
+      "online_backup": 0,
+      "device_protection": 0,
+      "tech_support": 0,
+      "streaming_tv": 1,
+      "streaming_movies": 1,
+      "contract": "Month-to-month",
+      "paperless_billing": 1,
+      "payment_method": "Electronic check",
+      "monthly_charges": 89.85,
+      "total_charges": 539.1,
+      "is_male": 1
+    },
+    {
+      "senior_citizen": 0,
+      "partner": 1,
+      "dependents": 1,
+      "tenure_months": 48,
+      "phone_service": 1,
+      "multiple_lines": 1,
+      "internet_service": "DSL",
+      "online_security": 1,
+      "online_backup": 1,
+      "device_protection": 1,
+      "tech_support": 1,
+      "streaming_tv": 0,
+      "streaming_movies": 0,
+      "contract": "Two year",
+      "paperless_billing": 0,
+      "payment_method": "Credit card (automatic)",
+      "monthly_charges": 65.5,
+      "total_charges": 3144.0,
+      "is_male": 0
+    }
+  ]
+}
+```
+
+**Formato da resposta (`200 OK`):**
+
+Retorna uma lista JSON (`list`), em que cada elemento segue o mesmo formato de resposta de `POST /predict` (`prediction_value`, `prediction_class` e `prediction_probability`), preservando a ordem dos itens enviados em `items`.
+
+```json
+[
+  {
+    "prediction_value": 1,
+    "prediction_class": "Churn",
+    "prediction_probability": 0.7842
+  },
+  {
+    "prediction_value": 0,
+    "prediction_class": "Not Churn",
+    "prediction_probability": 0.9125
+  }
+]
+```
 
 ## Documentação
 
