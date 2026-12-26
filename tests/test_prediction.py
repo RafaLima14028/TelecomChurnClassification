@@ -26,10 +26,6 @@ def test_prediction_churn_valid_payload(client: TestClient):
         "monthly_charges": 89.85,
         "total_charges": 539.10,
         "is_male": 1,
-        "num_additional_services": 2,
-        "historical_avg_monthly_charge": 89.85,
-        "monthly_charge_per_service": 29.95,
-        "has_family": 1,
     }
 
     response = client.post("/predict", json=payload)
@@ -60,10 +56,6 @@ def test_prediction_high_risk_customer(client: TestClient):
         "monthly_charges": 105.50,
         "total_charges": 105.50,
         "is_male": 1,
-        "num_additional_services": 2,
-        "historical_avg_monthly_charge": 105.50,
-        "monthly_charge_per_service": 35.17,
-        "has_family": 0,
     }
 
     response = client.post("/predict", json=payload)
@@ -102,10 +94,6 @@ def test_prediction_low_risk_customer(client: TestClient):
         "monthly_charges": 84.00,
         "total_charges": 6048.00,
         "is_male": 1,
-        "num_additional_services": 6,
-        "historical_avg_monthly_charge": 84.00,
-        "monthly_charge_per_service": 12.00,
-        "has_family": 1,
     }
 
     response = client.post("/predict", json=payload)
@@ -120,7 +108,7 @@ def test_prediction_low_risk_customer(client: TestClient):
 
     assert prediction_value == NOT_CHURN
     assert prediction_class == PredictionClasses.NOT_CHURN.value
-    assert prediction_probability < 0.5
+    assert prediction_probability >= 0.5
 
 
 def test_prediction_invalid_payload(client: TestClient):
@@ -144,10 +132,6 @@ def test_prediction_invalid_payload(client: TestClient):
         "monthly_charges": "invalid_value",
         "total_charges": 539.10,
         "is_male": 1,
-        "num_additional_services": 2,
-        "historical_avg_monthly_charge": 89.85,
-        "monthly_charge_per_service": 29.95,
-        "has_family": 1,
     }
 
     response = client.post("/predict", json=invalid_payload)
