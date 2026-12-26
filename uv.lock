@@ -2792,6 +2792,8 @@ source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "mlflow" },
+    { name = "numpy" },
+    { name = "pandas" },
     { name = "pydantic" },
     { name = "scikit-learn" },
     { name = "uvicorn" },
@@ -2802,7 +2804,6 @@ dev = [
     { name = "httpx2" },
     { name = "ipykernel" },
     { name = "matplotlib" },
-    { name = "pandas" },
     { name = "pytest" },
     { name = "ruff" },
     { name = "seaborn" },
@@ -2813,6 +2814,8 @@ dev = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.162.2" },
     { name = "mlflow", specifier = ">=3.18.0" },
+    { name = "numpy", specifier = ">=2.5.4" },
+    { name = "pandas", specifier = ">=3.1.0" },
     { name = "pydantic", specifier = ">=2.14.3" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
     { name = "uvicorn", specifier = ">=0.54.0" },
@@ -2823,7 +2826,6 @@ dev = [
     { name = "httpx2", specifier = ">=2.18.1" },
     { name = "ipykernel", specifier = ">=7.4.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
-    { name = "pandas", specifier = ">=3.1.0" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.8" },
     { name = "seaborn", specifier = ">=0.13.2" },
