@@ -83,14 +83,15 @@ class FeaturesInputRequest(BaseModel):
     def num_additional_services(self) -> int:
         """Calcula a quantidade de serviços adicionais contratados.
 
-        Soma os indicadores de segurança online, proteção de dispositivo,
-        suporte técnico, streaming de TV e streaming de filmes.
+        Soma os indicadores de segurança online, backup online, proteção de
+        dispositivo, suporte técnico, streaming de TV e streaming de filmes.
 
         Returns:
-            Número inteiro de serviços adicionais ativos (entre 0 e 5).
+            Número inteiro de serviços adicionais ativos (entre 0 e 6).
         """
         return int(
             self.online_security
+            + self.online_backup
             + self.device_protection
             + self.tech_support
             + self.streaming_tv
@@ -114,14 +115,14 @@ class FeaturesInputRequest(BaseModel):
     @computed_field(alias="Monthly Charge per Service")
     @property
     def monthly_charge_per_service(self) -> float:
-        """Calcula a razão entre cobrança total e quantidade de serviços adicionais.
+        """Calcula a razão entre cobrança mensal e quantidade de serviços adicionais.
 
         Utiliza o mínimo de 1 serviço no divisor para evitar divisão por zero.
 
         Returns:
-            Valor de ``total_charges`` dividido por ``max(num_additional_services, 1)``.
+            Valor de ``monthly_charges`` dividido por ``max(num_additional_services, 1)``.
         """
-        return self.total_charges / max(self.num_additional_services, 1)
+        return self.monthly_charges / max(self.num_additional_services, 1)
 
     @computed_field(alias="Has Family")
     @property
