@@ -42,6 +42,9 @@ exclude = ["**/__pycache__"]
 
 [tool.taskipy.tasks]
 dev = { cmd = "uvicorn telecomchurnclassification.main:app --host 0.0.0.0 --port 8000 --reload", help = "Inicia o servidor em modo de desenvolvimento" }
+
+mlflow = { cmd = "mlflow ui", help = "Inicia o servidor do MLFlow no endereço http://localhost:5000" }
+
 ruff = { cmd = "ruff check --fix .", help = "Lint para corrigir problemas de estilo do código" }
 
 [tool.ruff]
