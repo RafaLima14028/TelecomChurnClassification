@@ -5,7 +5,12 @@ import pandas as pd
 from fastapi import HTTPException, status
 from sklearn.pipeline import Pipeline
 
-from .schemas import FeaturesInputBatchRequest, PredictionClasses, PredictionResponse
+from .schemas import (
+    FeaturesInputBatchRequest,
+    FeaturesInputRequest,
+    PredictionClasses,
+    PredictionResponse,
+)
 from .variables import CHURN, MAX_NUM_DECIMAL_PLACES, MODEL_PATH
 
 
@@ -57,13 +62,15 @@ class Prediction:
         if self._model is not None:
             self._model = None
 
-    def predict(self, data_to_predict: pd.DataFrame) -> PredictionResponse:
+    def predict(self, feature: FeaturesInputRequest) -> PredictionResponse:
         """Realiza a predição de churn para os dados informados.
 
-        Carrega o modelo automaticamente caso ainda não esteja em memória.
+        Carrega o modelo automaticamente caso ainda não esteja em memória e
+        converte as características recebidas em um DataFrame para inferência.
 
         Args:
-            data_to_predict: DataFrame contendo as features esperadas pelo pipeline.
+            feature: Dados de entrada do cliente validados pelo schema
+                ``FeaturesInputRequest``.
 
         Returns:
             Resposta estruturada com o índice da classe predita, o rótulo da classe
@@ -72,8 +79,10 @@ class Prediction:
         if self._model is None:
             self.load_model()
 
+        df = feature.to_dataframe()
+
         prediction_value, prediction_class, prediction_probability = (
-            self._predict_with_cast(data_to_predict)
+            self._predict_with_cast(df)
         )
 
         return PredictionResponse(
@@ -85,8 +94,8 @@ class Prediction:
     def predict_batch(self, features: FeaturesInputBatchRequest):
         """Realiza a predição de churn em lote para múltiplos clientes.
 
-        Converte cada item da requisição em um DataFrame e executa a predição
-        individual utilizando o método ``predict``.
+        Executa a predição individual de cada item da requisição utilizando o
+        método ``predict``.
 
         Args:
             features: Requisição em lote contendo a lista de características dos
@@ -99,9 +108,7 @@ class Prediction:
         list_of_response = []
 
         for feat in features.items:
-            df = feat.to_dataframe()
-
-            pred = self.predict(df)
+            pred = self.predict(feat)
             list_of_response.append(pred)
 
         return list_of_response
