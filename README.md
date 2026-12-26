@@ -268,7 +268,7 @@ Verifica se a aplicação está em execução e se o modelo foi carregado em mem
 
 ### `POST /predict`
 
-Recebe os dados do cliente e retorna a classe prevista e a probabilidade de churn. Os campos de entrada devem ser enviados em `snake_case` (ou utilizando os aliases originais das colunas).
+Recebe os dados do cliente e retorna a classe prevista e a probabilidade associada a essa classe. Os campos de entrada devem ser enviados em `snake_case` (ou utilizando os aliases originais das colunas).
 
 **Exemplo de requisição:**
 
@@ -321,7 +321,7 @@ Os atributos abaixo não precisam ser enviados na requisição — eles são ger
 | --- | --- | --- |
 | `prediction_value` | `int` | `1` para churn e `0` para não churn |
 | `prediction_class` | `str` | `"Churn"` ou `"Not Churn"` |
-| `prediction_probability` | `float` | Probabilidade estimada de churn (arredondada em 4 casas decimais) |
+| `prediction_probability` | `float` | Probabilidade associada à classe predita (arredondada em 4 casas decimais) |
 
 ## Documentação
 
