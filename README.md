@@ -178,7 +178,7 @@
 - Opcionais:
     - [x] Criação do Dockerfile e .dockerignore
     - [x] Predição em lote (`POST /predict/batch`)
-    - [ ] GitHub Actions (`ruff` + `pytest` + build Docker)
+    - [x] GitHub Actions (`ruff` + `pytest` + build Docker)
     - [ ] Explicabilidade com SHAP (notebook/API)
 
 ## Dataset
