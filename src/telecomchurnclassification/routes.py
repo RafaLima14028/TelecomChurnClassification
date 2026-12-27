@@ -1,8 +1,6 @@
 from fastapi import APIRouter, Request
 
-from src.telecomchurnclassification.schemas import FeaturesInputBatchRequest
-
-from .schemas import FeaturesInputRequest, PredictionResponse
+from .schemas import FeaturesInputBatchRequest, FeaturesInputRequest, PredictionResponse
 
 router = APIRouter(tags=["Prediction"])
 
