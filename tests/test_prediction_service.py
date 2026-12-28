@@ -1,4 +1,4 @@
-from telecomchurnclassification.prediction_service import Prediction
+from telecomchurnclassification.services.prediction_service import Prediction
 
 
 def test_load_and_unload_model():
