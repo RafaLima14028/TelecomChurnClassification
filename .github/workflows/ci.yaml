@@ -20,6 +20,8 @@ jobs:
                   args: format --check
 
     tests:
+        needs: lint
+
         runs-on: ubuntu-latest
 
         steps:
