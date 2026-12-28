@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request, Response
 
 from .schemas import FeaturesInputBatchRequest, FeaturesInputRequest, PredictionResponse
+from .services.explain_service import Explain
 
 router = APIRouter(tags=["Prediction"])
 
@@ -41,3 +42,17 @@ def predict_with_ml_in_batch(features: FeaturesInputBatchRequest, request: Reque
         probabilidade da predição para cada cliente enviado.
     """
     return request.app.state.prediction.predict_batch(features)
+
+
+@router.post("/predict/explain")
+def explication_prediction(
+    feature: FeaturesInputRequest,
+    request: Request,
+    max_display: int = Query(default=15, gt=0),
+):
+    pipeline = request.app.state.prediction.get_pipeline()
+
+    explain = Explain(pipeline=pipeline)
+    img_bytes = explain.explain(feature, max_display)
+
+    return Response(content=img_bytes, media_type="image/png")

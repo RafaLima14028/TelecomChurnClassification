@@ -5,13 +5,13 @@ import pandas as pd
 from fastapi import HTTPException, status
 from sklearn.pipeline import Pipeline
 
-from .schemas import (
+from ..schemas import (
     FeaturesInputBatchRequest,
     FeaturesInputRequest,
     PredictionClasses,
     PredictionResponse,
 )
-from .variables import CHURN, MAX_NUM_DECIMAL_PLACES, MODEL_PATH
+from ..variables import CHURN, MAX_NUM_DECIMAL_PLACES, MODEL_PATH
 
 
 class Prediction:
@@ -160,6 +160,9 @@ class Prediction:
             ``True`` se houver um modelo carregado; ``False`` caso contrário.
         """
         return self._model is not None
+
+    def get_pipeline(self):
+        return self._model
 
 
 _prediction = None

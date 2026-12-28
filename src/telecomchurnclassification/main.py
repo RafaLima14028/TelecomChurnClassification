@@ -3,8 +3,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
 
-from .prediction_service import get_prediction
 from .routes import router as ml_router
+from .services.prediction_service import get_prediction
 
 
 @asynccontextmanager
