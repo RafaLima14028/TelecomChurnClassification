@@ -179,7 +179,7 @@
     - [x] Criação do Dockerfile e .dockerignore
     - [x] Predição em lote (`POST /predict/batch`)
     - [x] GitHub Actions (`ruff` + `pytest` + build Docker)
-    - [ ] Explicabilidade com SHAP (notebook/API)
+    - [x] Explicabilidade com SHAP (notebook/API)
 
 ## Dataset
 
