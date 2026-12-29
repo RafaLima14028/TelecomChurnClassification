@@ -200,6 +200,8 @@ Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://
 - [MLflow](https://mlflow.org/)
 - [FastAPI](https://fastapi.tiangolo.com/)
 - [Pydantic](https://docs.pydantic.dev/)
+- [SHAP](https://shap.readthedocs.io/)
+- [Matplotlib](https://matplotlib.org/)
 - [Uvicorn](https://www.uvicorn.org/)
 - [Pytest](https://pytest.org/en/stable/)
 - [Ruff](https://docs.astral.sh/ruff/)
@@ -228,15 +230,18 @@ Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://
 │   └── random_forest.ipynb                  # Experimento com Random Forest
 ├── src/
 │   └── telecomchurnclassification/
+│       ├── services/
+│       │   ├── explain_service.py           # Explicabilidade local com SHAP e geração de gráfico PNG
+│       │   └── prediction_service.py        # Carregamento do modelo e predição
 │       ├── __init__.py                      # Inicialização do pacote
 │       ├── main.py                          # App FastAPI, lifespan e /healthy
-│       ├── prediction_service.py            # Carregamento do modelo e predição
-│       ├── routes.py                        # Rotas da API (endpoints /predict e /predict/batch)
+│       ├── routes.py                        # Rotas da API (/predict, /predict/batch e /predict/explain)
 │       ├── schemas.py                       # Schemas Pydantic de entrada e saída
 │       └── variables.py                     # Constantes e caminho do modelo
 ├── tests/
 │   ├── conftest.py                          # Fixtures do Pytest (TestClient)
-│   └── test_prediction.py                   # Testes do endpoint /predict
+│   ├── test_prediction.py                   # Testes do endpoint /predict
+│   └── test_prediction_service.py           # Testes do serviço de predição
 ├── .gitignore                               # Arquivos ignorados pelo Git
 ├── .python-version                          # Versão padrão do Python
 ├── mlflow.db                                # Banco SQLite de experimentos do MLflow
@@ -399,6 +404,53 @@ Retorna uma lista JSON (`list`), em que cada elemento segue o mesmo formato de r
     }
 ]
 ```
+
+### `POST /predict/explain`
+
+Recebe os dados de um cliente, calcula os valores SHAP locais para a classe de churn (`1`) e retorna um gráfico de barras horizontais em formato PNG indicando os fatores de maior impacto na predição. O corpo da requisição segue o mesmo schema, as mesmas regras de validação e os mesmos campos derivados calculados automaticamente descritos em [`POST /predict`](#post-predict).
+
+**Parâmetros de consulta (*query params*):**
+
+| Parâmetro     | Tipo  | Obrigatório | Padrão | Validação | Descrição                                                                                                                                     |
+| ------------- | ----- | ----------- | ------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `max_display` | `int` | Não         | `15`   | `> 0`     | Quantidade máxima de features mais impactantes exibidas no gráfico. Caso existam mais features, o restante é agrupado em `"Outras N features"`. |
+
+**Exemplo de requisição:**
+
+```bash
+curl -X POST "http://localhost:8000/predict/explain?max_display=10" \
+    -H "Content-Type: application/json" \
+    -d '{
+        "senior_citizen": 0,
+        "partner": 1,
+        "dependents": 0,
+        "tenure_months": 6,
+        "phone_service": 1,
+        "multiple_lines": 0,
+        "internet_service": "Fiber optic",
+        "online_security": 0,
+        "online_backup": 0,
+        "device_protection": 0,
+        "tech_support": 0,
+        "streaming_tv": 1,
+        "streaming_movies": 1,
+        "contract": "Month-to-month",
+        "paperless_billing": 1,
+        "payment_method": "Electronic check",
+        "monthly_charges": 89.85,
+        "total_charges": 539.1,
+        "is_male": 1
+    }' \
+    --output explain.png
+```
+
+**Formato da resposta (`200 OK`):**
+
+- **`Content-Type`:** `image/png`
+- **Corpo:** imagem PNG (`180 DPI`) contendo:
+    - Título (`"Fatores de Impacto na Predição (SHAP)"`), valor base e probabilidade final;
+    - Barras horizontais ordenadas pelo impacto absoluto, destacando contribuições positivas (`#16A34A`, verde) e negativas (`#DC2626`, vermelho) com o respectivo valor da feature e contribuição SHAP;
+    - Agrupamento automático das features excedentes em `"Outras N features"` quando o total de features transformadas ultrapassar `max_display`.
 
 ## Documentação
 

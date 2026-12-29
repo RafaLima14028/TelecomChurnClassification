@@ -50,6 +50,20 @@ def explication_prediction(
     request: Request,
     max_display: int = Query(default=15, gt=0),
 ):
+    """Gera uma explicação visual (SHAP) para a predição de churn do cliente.
+
+    Recupera o pipeline carregado no estado da aplicação, calcula os valores SHAP
+    locais para a classe de churn e retorna um gráfico de barras horizontais em PNG.
+
+    Args:
+        feature: Dados de entrada do cliente validados pelo schema da requisição.
+        request: Objeto de requisição HTTP do FastAPI com acesso ao estado da app.
+        max_display: Quantidade máxima de features mais impactantes exibidas no
+            gráfico (deve ser maior que zero).
+
+    Returns:
+        Objeto ``Response`` contendo os bytes do gráfico em formato ``image/png``.
+    """
     pipeline = request.app.state.prediction.get_pipeline()
 
     explain = Explain(pipeline=pipeline)

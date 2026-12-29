@@ -12,7 +12,24 @@ from ..schemas import FeaturesInputRequest
 
 
 class Explain:
+    """Serviço responsável por gerar explicações visuais de predições via SHAP.
+
+    Extrai o pré-processador e o modelo de árvore de um pipeline scikit-learn,
+    calcula valores SHAP locais para a classe de churn e renderiza um gráfico
+    horizontal em formato PNG.
+    """
+
     def __init__(self, pipeline: Pipeline):
+        """Inicializa o explicador SHAP a partir do pipeline do modelo.
+
+        Configura o backend não interativo do Matplotlib, prepara o
+        ``shap.TreeExplainer`` para o passo ``model`` e normaliza os nomes das
+        features produzidas pelo passo ``preprocessor``.
+
+        Args:
+            pipeline: Pipeline scikit-learn contendo os passos ``preprocessor``
+                e ``model``.
+        """
         self._pipeline = pipeline
 
         matplotlib.use("Agg")
@@ -33,6 +50,21 @@ class Explain:
         ]
 
     def explain(self, feature: FeaturesInputRequest, max_display: int = 15) -> bytes:
+        """Calcula os valores SHAP locais e gera o gráfico explicativo em PNG.
+
+        Converte a requisição em DataFrame, aplica o pré-processamento do
+        pipeline, calcula a contribuição de cada feature para a classe de churn
+        (índice ``1``) e renderiza a imagem resultante.
+
+        Args:
+            feature: Dados de entrada do cliente validados pelo schema
+                ``FeaturesInputRequest``.
+            max_display: Quantidade máxima de features mais impactantes exibidas
+                no gráfico. As demais são agregadas em uma única barra.
+
+        Returns:
+            Conteúdo binário da imagem do gráfico SHAP em formato PNG.
+        """
         df_input = feature.to_dataframe()
 
         X_transformed = self._preprocessor.transform(df_input)
@@ -51,6 +83,22 @@ class Explain:
         shap_local: shap.Explanation,
         max_display: int = 15,
     ) -> bytes:
+        """Renderiza um gráfico minimalista de barras horizontais para valores SHAP.
+
+        Ordena as features pelo impacto absoluto, exibe até ``max_display``
+        variáveis (agrupando o restante em ``"Outras N features"`` quando houver),
+        inclui o valor base e a probabilidade final no cabeçalho e salva a figura
+        em memória no formato PNG.
+
+        Args:
+            shap_local: Objeto ``shap.Explanation`` unidimensional referente à
+                predição de um único cliente para a classe de churn.
+            max_display: Quantidade máxima de features individuais exibidas antes
+                de agregar as restantes.
+
+        Returns:
+            Conteúdo binário da imagem PNG gerada em buffer de memória.
+        """
         values = shap_local.values
         names = shap_local.feature_names
         data = shap_local.data

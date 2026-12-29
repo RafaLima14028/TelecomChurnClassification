@@ -161,7 +161,13 @@ class Prediction:
         """
         return self._model is not None
 
-    def get_pipeline(self):
+    def get_pipeline(self) -> Pipeline | None:
+        """Retorna o pipeline scikit-learn atualmente carregado em memória.
+
+        Returns:
+            Instância de ``Pipeline`` carregada ou ``None`` caso o modelo não
+            esteja carregado.
+        """
         return self._model
 
 

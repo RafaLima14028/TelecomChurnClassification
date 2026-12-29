@@ -43,7 +43,8 @@ app = FastAPI(
     summary="API para classificação de churn em telecomunicações.",
     description=(
         "Esta API disponibiliza endpoints para realizar previsões de churn "
-        "de clientes de telecomunicações e verificar a saúde do serviço."
+        "de clientes de telecomunicações, gerar explicações visuais com SHAP "
+        "e verificar a saúde do serviço."
     ),
     lifespan=lifespan,
     docs_url="/docs",
