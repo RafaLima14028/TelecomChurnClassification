@@ -149,52 +149,7 @@
 
 ---
 
-## 6. Desempenho Computacional (Velocidade de Predição em CPU)
-
-> **Nota:** Os tempos de inferência abaixo foram medidos sobre o artefato anterior `models/model.pkl` (`500` árvores, `3,61 MB`, `n_jobs=-1`). O novo modelo campeão no MLflow (`m-76beee04530e425583ad9e2095c25979`) possui `100` árvores (`0,97 MB`) e ainda não foi re-executado neste benchmark após exportação.
-
-### Ambiente de Benchmark
-
-- **CPU:** `Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz` (`8` threads lógicos)
-- **Sistema Operacional:** Windows 11 (`64-bit`)
-- **Stack:** `Python 3.13.2`, `scikit-learn 1.9.1`, `pandas 3.1.0`, `numpy 2.5.4`
-- **Tamanho do Artefato (`models/model.pkl`):** `3,61 MB`
-- **Tempo de Carregamento (`pickle.load`, 5 execuções):** média `76,55 ms` (mín `18,43 ms` / máx `300,49 ms`)
-
-### Latência e _Throughput_ com o Modelo Atual (`n_jobs=-1`)
-
-As medições abaixo foram realizadas após _warm-up_ do pipeline em CPU:
-
-| Cenário                                                                         | Execuções | Média (ms) | p50 (ms) | p95 (ms) | p99 (ms) |   Mín / Máx (ms)    |      Throughput      |
-| ------------------------------------------------------------------------------- | :-------: | :--------: | :------: | :------: | :------: | :-----------------: | :------------------: |
-| `batch=1`: `predict()` + `predict_proba()` _(atual em `prediction_service.py`)_ |   `100`   |  `207,40`  | `179,65` | `327,47` | `439,06` | `151,78` / `474,55` |   `4,8 amostras/s`   |
-| `batch=1`: somente `predict_proba()`                                            |   `100`   |  `103,26`  | `90,34`  | `161,06` | `202,32` | `74,05` / `263,88`  |   `9,7 amostras/s`   |
-| `batch=1`: Pydantic + `to_dataframe()` + `predict()` + `predict_proba()`        |   `100`   |  `214,62`  | `184,58` | `310,50` | `489,85` | `154,27` / `682,13` |   `4,7 amostras/s`   |
-| `POST /predict` via FastAPI `TestClient`                                        |   `50`    |  `173,42`  | `171,86` | `185,24` | `216,40` | `156,68` / `235,69` |     `5,8 req/s`      |
-| `batch=10`: `predict()` + `predict_proba()`                                     |   `50`    |  `188,82`  | `181,69` | `243,19` | `269,10` | `169,31` / `285,41` |  `53,0 amostras/s`   |
-| `batch=100`: `predict()` + `predict_proba()`                                    |   `50`    |  `179,10`  | `177,56` | `193,02` | `207,38` | `166,75` / `216,37` |  `558,3 amostras/s`  |
-| `batch=500`: `predict()` + `predict_proba()`                                    |   `20`    |  `250,07`  | `244,99` | `275,59` | `277,09` | `232,15` / `277,46` | `1.999,5 amostras/s` |
-| `batch=1.000`: `predict()` + `predict_proba()`                                  |   `20`    |  `260,89`  | `257,13` | `289,71` | `291,24` | `237,96` / `291,62` | `3.833,0 amostras/s` |
-| `batch=1.409` (teste completo): `predict()` + `predict_proba()`                 |   `20`    |  `254,12`  | `251,32` | `267,49` | `298,55` | `241,17` / `306,32` | `5.544,7 amostras/s` |
-
-### Diagnóstico de Gargalos e Oportunidades de Otimização (Medido em Memória)
-
-Para inferência em CPU com 500 árvores relativamente rasas (profundidade média `9,5`), **o custo dominante não é a árvore em si, mas o overhead de paralelismo (`n_jobs=-1`) do `joblib` e a dupla chamada ao modelo**:
-
-| Cenário Comparativo (`n_jobs=-1` vs. `n_jobs=1`) |    `n_jobs=-1` (atual)    | `n_jobs=1` (single-thread) |         Ganho         |
-| ------------------------------------------------ | :-----------------------: | :------------------------: | :-------------------: |
-| `batch=1`: `predict()` + `predict_proba()`       |   `207,40 ms` (`4,8/s`)   |   `74,43 ms` (`13,4/s`)    | **~2,8× mais rápido** |
-| `batch=1`: somente `predict_proba()`             |   `103,26 ms` (`9,7/s`)   |   `37,11 ms` (`26,9/s`)    | **~2,8× mais rápido** |
-| `batch=100`: `predict()` + `predict_proba()`     |  `179,10 ms` (`558,3/s`)  |  `82,07 ms` (`1.218,5/s`)  | **~2,2× mais rápido** |
-| `batch=1.409`: `predict()` + `predict_proba()`   | `254,12 ms` (`5.544,7/s`) | `166,51 ms` (`8.462,0/s`)  | **~1,5× mais rápido** |
-
-1. **Eliminar a dupla execução da floresta:** Em [prediction_service.py](../src/telecomchurnclassification/prediction_service.py), `predict()` e `predict_proba()` são chamados em sequência, avaliando as 500 árvores **duas vezes por requisição**. Substituir por uma única chamada a `predict_proba()` e derivar a classe por `proba >= threshold` reduz a latência pela metade imediatamente.
-2. **Alterar `n_jobs=1` para inferência:** Combinando _single-thread_ + chamada única a `predict_proba()`, o tempo médio em `batch=1` cai de **`207,40 ms` para `37,11 ms` (~5,6× mais rápido, ~26,9 req/s por worker em CPU)**, além de reduzir variância (`std` caiu de `57,52 ms` para `1,37 ms`!) e evitar contenção de threads em servidores FastAPI com múltiplos workers.
-3. **Execução em lote:** Mesmo com o modelo atual, processar `1.409` clientes de uma vez leva apenas `~254 ms` (`~167 ms` com `n_jobs=1`), atendendo com folga o cenário semanal em lote descrito no ML Canvas.
-
----
-
-## 7. Limitações Conhecidas
+## 6. Limitações Conhecidas
 
 - **Baixa sensibilidade em segmentos de menor taxa base:** Contratos `One year` (recall `13,89%`), `Two year` (recall `0,00%`) e clientes sem internet (recall `44,00%`) ficam sub-detectados com o limiar global `0,50`.
 - **Imputação pré-split na EDA:** Os `11` valores nulos de `Total Charges` foram preenchidos com a média global em [eda.ipynb](../notebooks/eda.ipynb) antes do `train_test_split`, gerando um leve risco de vazamento estatístico (o ideal é mover a imputação para dentro do `Pipeline`).
@@ -206,7 +161,7 @@ Para inferência em CPU com 500 árvores relativamente rasas (profundidade médi
 
 ---
 
-## 8. Possíveis Vieses e Considerações Éticas
+## 7. Possíveis Vieses e Considerações Éticas
 
 - **Viés de seleção e histórico:** Os dados refletem clientes e políticas de retenção passadas no estado da Califórnia. Outros estados ou países podem ter padrões diferentes.
 - **Atributos sensíveis:** No conjunto de teste, clientes com `Senior Citizen == 1` apresentam _recall_ maior (`89,80%` vs. `75,36%` para `0`) e _precision_ maior (`62,41%` vs. `50,36%`), acompanhando uma taxa real de churn quase duas vezes maior (`44,1%` vs. `23,3%`). Entre `Is Male == 1` e `0`, os resultados são próximos (recall `81,77%` vs. `76,68%`).
