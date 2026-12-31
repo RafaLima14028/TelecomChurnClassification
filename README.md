@@ -234,7 +234,7 @@ Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://
 │       │   ├── explain_service.py           # Explicabilidade local com SHAP e geração de gráfico PNG
 │       │   └── prediction_service.py        # Carregamento do modelo e predição
 │       ├── __init__.py                      # Inicialização do pacote
-│       ├── main.py                          # App FastAPI, lifespan e /healthy
+│       ├── main.py                          # App FastAPI, lifespan e /health
 │       ├── routes.py                        # Rotas da API (/predict, /predict/batch e /predict/explain)
 │       ├── schemas.py                       # Schemas Pydantic de entrada e saída
 │       └── variables.py                     # Constantes e caminho do modelo
@@ -262,7 +262,7 @@ Para esse projeto foi utilizado o dataset [Telco Customer Churn da IBM](https://
 
 A API também disponibiliza documentação interativa em `GET /docs` (Swagger UI) e `GET /redoc` (ReDoc).
 
-### `GET /healthy`
+### `GET /health`
 
 Verifica se a aplicação está em execução e se o modelo foi carregado em memória.
 

@@ -5,6 +5,13 @@ from telecomchurnclassification.schemas import PredictionClasses, PredictionResp
 from telecomchurnclassification.variables import CHURN, NOT_CHURN
 
 
+def test_health_endpoint(client: TestClient):
+    response = client.get("/health")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == {"status": "healthy"}
+
+
 def test_prediction_churn_valid_payload(client: TestClient):
     payload = {
         "senior_citizen": 0,

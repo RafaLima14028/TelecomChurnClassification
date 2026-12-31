@@ -55,8 +55,8 @@ app = FastAPI(
 app.include_router(ml_router)
 
 
-@app.get("/healthy", status_code=status.HTTP_200_OK)
-def healthy(request: Request):
+@app.get("/health", status_code=status.HTTP_200_OK)
+def health(request: Request):
     """Verifica o status de saúde da API e se o modelo está carregado.
 
     Args:

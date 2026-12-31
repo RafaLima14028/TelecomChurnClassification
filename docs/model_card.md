@@ -157,7 +157,7 @@
 - **Features derivadas fornecidas pelo cliente:** `num_additional_services`, `historical_avg_monthly_charge`, `monthly_charge_per_service` e `has_family` são recebidas diretamente no payload em vez de calculadas no servidor, permitindo divergências entre o envio e a definição da EDA.
 - **Latência unitária acima do ideal em CPU:** O combo `n_jobs=-1` + dupla chamada `predict()`/`predict_proba()` gera `~173–215 ms` por requisição individual (facilmente otimizável para `~37 ms`, conforme Seção 6).
 - **Dados estáticos e ausência de variáveis externas:** O modelo não captura quedas de rede regionais, ofertas da concorrência ou histórico de atendimento/suporte.
-- **Inconsistências menores no repositório:** A rota de saúde implementada em [main.py](../src/telecomchurnclassification/main.py) é `GET /healthy`, enquanto [README.md](../README.md) e [Dockerfile](../Dockerfile) referenciam `/health`; além disso, [pyproject.toml](../pyproject.toml) exige `>=3.13` enquanto o `Dockerfile` utiliza `python:3.12-slim-bookworm`.
+- **Inconsistência menor no repositório:** [pyproject.toml](../pyproject.toml) exige Python `>=3.13`, enquanto o [Dockerfile](../Dockerfile) utiliza `python:3.12-slim-bookworm`.
 
 ---
 
