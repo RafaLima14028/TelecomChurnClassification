@@ -149,7 +149,7 @@
 | Etapa 1 | ML Canvas: [docs/ml_canvas.md](./docs/ml_canvas.md)<br>Notebook de EDA: [notebooks/eda.ipynb](./notebooks/eda.ipynb)<br>Definição de Métricas: [docs/ml_canvas.md](./docs/ml_canvas.md#5-métricas-e-avaliação)<br>Baseline de regressão logística: [notebooks/logistic_regression.ipynb](./notebooks/logistic_regression.ipynb)                          |
 | Etapa 2 | Random Forest (ensemble): [notebooks/random_forest.ipynb](./notebooks/random_forest.ipynb)<br>MLPClassifier: [notebooks/mlp.ipynb](./notebooks/mlp.ipynb)<br>Experimentos: [mlflow.db](./mlflow.db)<br>Modelo final treinado: [models/model.pkl](./models/model.pkl)<br>Comparação entre modelos: [docs/model_comparison.md](./docs/model_comparison.md) |
 | Etapa 3 | Criação e refatoração da API em FastAPI: [src/telecomchurnclassification/](./src/telecomchurnclassification/)<br>Testes Pytest: [tests/](./tests/)                                                                                                                                                                                                       |
-| Etapa 4 | Finalização do README: [este arquivo](./README.md)<br>Model Card: [docs/model_card.md](./docs/model_card.md)<br>Gravação do vídeo: _pendente_                                                                                                                                                                                                            |
+| Etapa 4 | Finalização do README: [este arquivo](./README.md)<br>Model Card: [docs/model_card.md](./docs/model_card.md)                                                                                                                                                                                                            |
 
 ## O que foi realizado
 
@@ -174,7 +174,7 @@
 - Etapa 4:
     - [x] Criação do Model Card
     - [x] Finalização do `README.md`
-- [ ] Gravação do vídeo (método STAR)
+- [x] Gravação do vídeo (método STAR)
 - Opcionais:
     - [x] Criação do Dockerfile e .dockerignore
     - [x] Predição em lote (`POST /predict/batch`)
